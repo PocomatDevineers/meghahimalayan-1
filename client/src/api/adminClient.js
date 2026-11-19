@@ -1,247 +1,82 @@
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1'
+import api from "./axiosInstance.js";
 
-async function handleResponse(res) {
-    const data = await res.json().catch(() => ({}))
-    if(!res.ok) throw new Error(data.message || 'Something went wrong')
-        return data
-}
+const get  = (url, params)  => api.get(url,  { params }).then((r) => r.data);
+const post = (url, body)    => api.post(url, body).then((r) => r.data);
+const put  = (url, body)    => api.put(url,  body).then((r) => r.data);
+const del  = (url, body)    => api.delete(url, body ? { data: body } : undefined).then((r) => r.data);
+const patch = (url, body)   => api.patch(url, body).then((r) => r.data);
 
-export const getDashboardStats  = () =>
-  fetch(`${API_URL}/admin/dashboard`, { credentials: 'include' }).then(handleResponse)
+// ── Dashboard / Analytics ────────────────────────────────────────────────────
+export const getDashboardStats = () => get("/admin/dashboard");
+export const getAnalytics      = () => get("/admin/analytics");
+export const getTopCustomers   = () => get("/admin/customers/top");
 
-export const getAnalytics = () =>
-  fetch(`${API_URL}/admin/analytics`, { credentials: 'include' }).then(handleResponse)
-
-export const getTopCustomers    = () =>
-  fetch(`${API_URL}/admin/customers/top`, { credentials: 'include' }).then(handleResponse)
-
+// ── Orders ───────────────────────────────────────────────────────────────────
 export const getAllOrders = (page = 1, limit = 100, status) => {
-  const params = new URLSearchParams({ page, limit })
-  if (status && status !== 'All') params.set('status', status)
-  return fetch(`${API_URL}/admin/orders?${params}`, { credentials: 'include' }).then(handleResponse)
-}
+  const params = { page, limit };
+  if (status && status !== "All") params.status = status;
+  return get("/admin/orders", params);
+};
+export const getAdminOrder    = (id)           => get(`/admin/order/${id}`);
+export const updateOrderStatus = (id, status)  => put(`/admin/order/${id}`, { status });
+export const deleteOrder       = (id)          => del(`/admin/order/${id}`);
 
-export const getAdminOrder = (id) =>
-  fetch(`${API_URL}/admin/order/${id}`, { credentials: 'include' }).then(handleResponse)
+// ── Products ─────────────────────────────────────────────────────────────────
+export const getAdminProducts = (page, limit, filters = {}) => {
+  const params = {};
+  if (page  !== undefined) params.page  = page;
+  if (limit !== undefined) params.limit = limit;
+  if (filters.category && filters.category !== "All") params.category = filters.category;
+  if (filters.keyword) params.keyword = filters.keyword;
+  return get("/admin/products", params);
+};
+export const createProduct = (productData)        => post("/admin/product/create", productData);
+export const updateProduct = (id, productData)    => put(`/admin/product/${id}`,   productData);
+export const deleteProduct = (id)                 => del(`/admin/product/${id}`);
 
-export const updateOrderStatus = (id, status) =>
-  fetch(`${API_URL}/admin/order/${id}`, {
-    method: 'PUT',
-    credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ status }),
-  }).then(handleResponse)
+// ── Users ─────────────────────────────────────────────────────────────────────
+export const getUsers = (page, limit) => {
+  const params = {};
+  if (page  !== undefined) params.page  = page;
+  if (limit !== undefined) params.limit = limit;
+  return get("/admin/users", params);
+};
+export const getSingleUser  = (id)        => get(`/admin/user/${id}`);
+export const updateUserRole = (id, role)  => put(`/admin/user/${id}`, { role });
+export const deleteUser     = (id)        => del(`/admin/user/${id}`);
 
-export const deleteOrder = (id) =>
-  fetch(`${API_URL}/admin/order/${id}`, {
-    method: 'DELETE',
-    credentials: 'include',
-  }).then(handleResponse)
+// ── Coupons ───────────────────────────────────────────────────────────────────
+export const getCoupons    = ()                  => get("/admin/coupons");
+export const createCoupon  = (couponData)        => post("/admin/coupons",        couponData);
+export const updateCoupon  = (id, couponData)    => put(`/admin/coupon/${id}`,    couponData);
+export const deleteCoupon  = (id)                => del(`/admin/coupon/${id}`);
 
-export const getAdminProducts = (page = undefined, limit = undefined, filters = {}) => {
-    const params = new URLSearchParams()
-    if (page !== undefined) params.set('page', page)
-    if (limit !== undefined) params.set('limit', limit)
-    if (filters.category && filters.category !== 'All') params.set('category', filters.category)
-    if (filters.keyword) params.set('keyword', filters.keyword)
-    const qs = params.toString()
-    return fetch(`${API_URL}/admin/products${qs ? `?${qs}` : ''}`, { credentials: 'include' }).then(handleResponse)
-}
+// ── Messages ─────────────────────────────────────────────────────────────────
+export const getMessages          = ()            => get("/admin/messages");
+export const updateMessageStatus  = (id, status)  => put(`/admin/message/${id}`, { status });
+export const deleteMessage        = (id)          => del(`/admin/message/${id}`);
 
-export const createProduct = (productData) =>
-  fetch(`${API_URL}/admin/product/create`, {
-    method: 'POST',
-    credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(productData),
-  }).then(handleResponse)
-  
-export const updateProduct = (id, productData) =>
-    fetch(`${API_URL}/admin/product/${id}`, {
-        method: 'PUT',
-        credentials: 'include',
-        headers: {'Content-Type': 'application/json' },
-        body: JSON.stringify(productData),
-    }).then(handleResponse)
+// ── Returns ───────────────────────────────────────────────────────────────────
+export const getAllReturns       = (params = {})  => get("/admin/returns", params);
+export const getAdminReturnById = (id)            => get(`/admin/returns/${id}`);
+export const updateReturnStatus = (id, payload)   => put(`/admin/returns/${id}`,        payload);
+export const processReturnRefund = (id, payload)  => put(`/admin/returns/${id}/refund`, payload);
+export const deleteReturn        = (id)           => del(`/admin/returns/${id}`);
 
-export const deleteProduct = (id) =>
-    fetch(`${API_URL}/admin/product/${id}`, {
-        method: 'DELETE',
-        credentials: 'include',
-    }).then(handleResponse)
+// ── Bank Transfer Review ─────────────────────────────────────────────────────
+// Backend expects { approve: boolean, note } — see paymentController.js
+export const reviewBankTransfer = (id, approve, note = "") =>
+  patch(`/payment/bank-transfer/${id}/review`, { approve, note });
 
-export const getUsers = (page = undefined, limit = undefined) => {
-    const params = new URLSearchParams()
-    if (page !== undefined) params.set('page', page)
-    if (limit !== undefined) params.set('limit', limit)
-    const qs = params.toString()
-    return fetch(`${API_URL}/admin/users${qs ? `?${qs}` : ''}`,{credentials: 'include' }).then(handleResponse)
-}
-
-export const getSingleUser =(id) =>
-    fetch(`${API_URL}/admin/user/${id}`, {credentials:'include'}).then(handleResponse)
-
-export const updateUserRole = (id, role) =>
-  fetch(`${API_URL}/admin/user/${id}`, {
-    method: 'PUT',
-    credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ role }),
-  }).then(handleResponse)
-
-export const deleteUser = (id) =>
-  fetch(`${API_URL}/admin/user/${id}`, {
-    method: 'DELETE',
-    credentials: 'include',
-  }).then(handleResponse)
-
-export const getCoupons = () =>
-  fetch(`${API_URL}/admin/coupons`, { credentials: 'include' }).then(handleResponse)
-
-export const createCoupon = (couponData) =>
-  fetch(`${API_URL}/admin/coupons`, {
-    method: 'POST',
-    credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(couponData),
-  }).then(handleResponse)
-
-export const updateCoupon = (id, couponData) =>
-  fetch(`${API_URL}/admin/coupon/${id}`, {
-    method: 'PUT',
-    credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(couponData),
-  }).then(handleResponse)
-
-export const deleteCoupon = (id) =>
-  fetch(`${API_URL}/admin/coupon/${id}`, {
-    method: 'DELETE',
-    credentials: 'include',
-  }).then(handleResponse)
-
-
-export const getMessages = () =>
-  fetch(`${API_URL}/admin/messages`, { credentials: 'include' }).then(handleResponse)
-
-export const updateMessageStatus = (id, status) =>
-  fetch(`${API_URL}/admin/message/${id}`, {
-    method: 'PUT',
-    credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ status }),
-  }).then(handleResponse)
-
-export const deleteMessage = (id) =>
-  fetch(`${API_URL}/admin/message/${id}`, {
-    method: 'DELETE',
-    credentials: 'include',
-  }).then(handleResponse)
-
-// ─────────────────────────────────────────────────────────────────────────
-// Returns
-// Note: unlike orders/products/coupons/messages, returnRoutes.js uses the
-// plural "/admin/returns/:id" for single-item routes too (no singular
-// "/admin/return/:id" form) — confirmed against the actual backend routes.
-// ─────────────────────────────────────────────────────────────────────────
- 
-export const getAllReturns = (params = {}) => {
-  const query = new URLSearchParams(params).toString()
-  return fetch(`${API_URL}/admin/returns${query ? `?${query}` : ''}`, { credentials: 'include' }).then(handleResponse)
-}
- 
-export const getAdminReturnById = (id) =>
-  fetch(`${API_URL}/admin/returns/${id}`, { credentials: 'include' }).then(handleResponse)
- 
-export const updateReturnStatus = (id, payload) =>
-  fetch(`${API_URL}/admin/returns/${id}`, {
-    method: 'PUT',
-    credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-  }).then(handleResponse)
- 
-export const processReturnRefund = (id, payload) =>
-  fetch(`${API_URL}/admin/returns/${id}/refund`, {
-    method: 'PUT',
-    credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-  }).then(handleResponse)
- 
-export const deleteReturn = (id) =>
-  fetch(`${API_URL}/admin/returns/${id}`, {
-    method: 'DELETE',
-    credentials: 'include',
-  }).then(handleResponse)
-
-  //--------------------------------------
-  // Bank transfer review
-  // assumption: body is {status:'paid' | 'failed', note},matching the paid/pending/failed convention already used for paymentInfo.status. 
-  // adjust here id the backend contract differs.
-  //------------------------------------
-
-  export const reviewBankTransfer = (id, status, note = '') => fetch (`${API_URL}/payment/bank-transfer/${id}/review`, {
-    method: 'PATCH',
-    credentials: 'include',
-    headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({status, note}),
-  }).then(handleResponse)
-
-  // ─────────────────────────────────────────────────────────────────────────
-// Media Library (Cloudinary folders/assets)
-// ─────────────────────────────────────────────────────────────────────────
- 
-export const getMediaFolders = (path = '') =>
-  fetch(`${API_URL}/admin/media/folders?path=${encodeURIComponent(path)}`, {
-    credentials: 'include',
-  }).then(handleResponse)
- 
-export const createMediaFolder = (path) =>
-  fetch(`${API_URL}/admin/media/folders`, {
-    method: 'POST',
-    credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ path }),
-  }).then(handleResponse)
- 
-export const deleteMediaFolder = (path) =>
-  fetch(`${API_URL}/admin/media/folders`, {
-    method: 'DELETE',
-    credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ path }),
-  }).then(handleResponse)
- 
-export const getMediaAssets = (folder = '', cursor = '') => {
-  const params = new URLSearchParams({ folder })
-  if (cursor) params.set('cursor', cursor)
-  return fetch(`${API_URL}/admin/media/assets?${params.toString()}`, {
-    credentials: 'include',
-  }).then(handleResponse)
-}
- 
-export const uploadMediaAssets = (folder, images) =>
-  fetch(`${API_URL}/admin/media/assets`, {
-    method: 'POST',
-    credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ folder, images }),
-  }).then(handleResponse)
- 
-export const deleteMediaAsset = (publicId) =>
-  fetch(`${API_URL}/admin/media/assets`, {
-    method: 'DELETE',
-    credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ publicId }),
-  }).then(handleResponse)
- 
-export const moveMediaAsset = (publicId, toFolder) =>
-  fetch(`${API_URL}/admin/media/assets/move`, {
-    method: 'PUT',
-    credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ publicId, toFolder }),
-  }).then(handleResponse)
- 
+// ── Media Library ─────────────────────────────────────────────────────────────
+export const getMediaFolders   = (path = "")          => get("/admin/media/folders", { path });
+export const createMediaFolder = (path)                => post("/admin/media/folders",       { path });
+export const deleteMediaFolder = (path)                => del("/admin/media/folders",        { path });
+export const getMediaAssets    = (folder = "", cursor = "") => {
+  const params = { folder };
+  if (cursor) params.cursor = cursor;
+  return get("/admin/media/assets", params);
+};
+export const uploadMediaAssets = (folder, images)      => post("/admin/media/assets",        { folder, images });
+export const deleteMediaAsset  = (publicId)            => del("/admin/media/assets",         { publicId });
+export const moveMediaAsset    = (publicId, toFolder)  => put("/admin/media/assets/move",    { publicId, toFolder });

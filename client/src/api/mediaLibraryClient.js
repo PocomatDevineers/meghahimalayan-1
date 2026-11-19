@@ -2,6 +2,8 @@
 // getAdminProducts, updateProduct, etc.) — they reuse the same API_URL and
 // handleResponse already defined there.
 
+import { csrfHeaders } from '../utils/csrfToken.js';
+
 export const getMediaFolders = (path = '') =>
   fetch(`${API_URL}/admin/media/folders?path=${encodeURIComponent(path)}`, {
     credentials: 'include',
@@ -11,7 +13,7 @@ export const createMediaFolder = (path) =>
   fetch(`${API_URL}/admin/media/folders`, {
     method: 'POST',
     credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
+    headers: csrfHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify({ path }),
   }).then(handleResponse)
 
@@ -19,7 +21,7 @@ export const deleteMediaFolder = (path) =>
   fetch(`${API_URL}/admin/media/folders`, {
     method: 'DELETE',
     credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
+    headers: csrfHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify({ path }),
   }).then(handleResponse)
 
@@ -35,7 +37,7 @@ export const uploadMediaAssets = (folder, images) =>
   fetch(`${API_URL}/admin/media/assets`, {
     method: 'POST',
     credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
+    headers: csrfHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify({ folder, images }),
   }).then(handleResponse)
 
@@ -43,7 +45,7 @@ export const deleteMediaAsset = (publicId) =>
   fetch(`${API_URL}/admin/media/assets`, {
     method: 'DELETE',
     credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
+    headers: csrfHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify({ publicId }),
   }).then(handleResponse)
 
@@ -51,6 +53,6 @@ export const moveMediaAsset = (publicId, toFolder) =>
   fetch(`${API_URL}/admin/media/assets/move`, {
     method: 'PUT',
     credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
+    headers: csrfHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify({ publicId, toFolder }),
   }).then(handleResponse)

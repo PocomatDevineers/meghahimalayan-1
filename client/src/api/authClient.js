@@ -1,205 +1,86 @@
-const API_URL =
-  import.meta.env.VITE_API_URL ||
-  'http://localhost:5000/api/v1'
+/**
+ * Authentication API client.
+ *
+ * All calls go through the shared axios instance which:
+ *  - attaches cookies automatically (withCredentials: true)
+ *  - silently refreshes the access token on 401 and retries once
+ *  - redirects to /login if the session is fully expired
+ */
+import api from "./axiosInstance.js";
 
-// =========================
-// Handle API Response
-// =========================
-
-async function handleResponse(res) {
-  const data = await res.json()
-
-  if (!res.ok) {
-    throw new Error(
-      data.message || 'Something went wrong'
-    )
-  }
-
-  return data
+// ─── Register ────────────────────────────────────────────────────────────────
+export async function registerUser({ name, email, password, phone, marketingOptIn }) {
+  const { data } = await api.post("/register", {
+    name,
+    email,
+    password,
+    phone,
+    marketingOptIn,
+  });
+  return data;
 }
 
-// =========================
-// Register
-// =========================
-
-export async function registerUser({
-  name,
-  email,
-  password,
-  phone,
-  marketingOptIn,
-}) {
-  const res = await fetch(`${API_URL}/register`, {
-    method: 'POST',
-    credentials: 'include',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      name,
-      email,
-      password,
-      phone,
-      marketingOptIn,
-    }),
-  })
-
-  return handleResponse(res)
+// ─── Login ───────────────────────────────────────────────────────────────────
+export async function loginUser({ email, password }) {
+  const { data } = await api.post("/login", { email, password });
+  return data;
 }
 
-// =========================
-// Update Profile
-// =========================
-
-export async function updateProfile({
-  name,
-  email,
-  phone,
-  marketingOptIn,
-}) {
-  const res = await fetch(`${API_URL}/me/update`, {
-    method: 'PUT',
-    credentials: 'include',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      name,
-      email,
-      phone,
-      marketingOptIn,
-    }),
-  })
-
-  return handleResponse(res)
-}
-
-// =========================
-// Login
-// =========================
-
-export async function loginUser({
-  email,
-  password,
-}) {
-  const res = await fetch(`${API_URL}/login`, {
-    method: 'POST',
-    credentials: 'include',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      email,
-      password,
-    }),
-  })
-
-  return handleResponse(res)
-}
-
-// =========================
-// Logout
-// =========================
-
+// ─── Logout ──────────────────────────────────────────────────────────────────
 export async function logoutUser() {
-  const res = await fetch(`${API_URL}/logout`, {
-    method: 'POST',
-    credentials: 'include',
-  })
-
-  return handleResponse(res)
+  const { data } = await api.post("/logout");
+  return data;
 }
 
-// =========================
-// Current User
-// =========================
+// ─── Logout all devices ──────────────────────────────────────────────────────
+export async function logoutAllDevices() {
+  const { data } = await api.post("/auth/logout-all");
+  return data;
+}
 
+// ─── Current user ────────────────────────────────────────────────────────────
 export async function fetchCurrentUser() {
-  const res = await fetch(`${API_URL}/me`, {
-    credentials: 'include',
-  })
-
-  if (res.status === 401) {
-    return null
+  try {
+    const { data } = await api.get("/me");
+    return data;
+  } catch (err) {
+    // 401 after a failed refresh means no active session — return null
+    if (err.response?.status === 401) return null;
+    throw err;
   }
-
-  return handleResponse(res)
 }
 
-// =========================
-// Forgot Password
-// =========================
+// ─── Update profile ──────────────────────────────────────────────────────────
+export async function updateProfile({ name, email, phone, marketingOptIn }) {
+  const { data } = await api.put("/me/update", {
+    name,
+    email,
+    phone,
+    marketingOptIn,
+  });
+  return data;
+}
 
+// ─── Forgot password ─────────────────────────────────────────────────────────
 export async function forgotPassword({ email }) {
-  const res = await fetch(
-    `${API_URL}/password/forgot`,
-    {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ email }),
-    }
-  )
-
-  return handleResponse(res)
+  const { data } = await api.post("/password/forgot", { email });
+  return data;
 }
 
-// =========================
-// Reset Password
-// =========================
-
-export async function resetPassword({
-  token,
-  password,
-  confirmPassword,
-}) {
-  const res = await fetch(
-    `${API_URL}/password/reset/${token}`,
-    {
-      method: 'PUT',
-      credentials: 'include',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        password,
-        confirmPassword,
-      }),
-    }
-  )
-
-  return handleResponse(res)
+// ─── Reset password ──────────────────────────────────────────────────────────
+export async function resetPassword({ token, password, confirmPassword }) {
+  const { data } = await api.put(`/password/reset/${token}`, {
+    password,
+    confirmPassword,
+  });
+  return data;
 }
 
-// =========================
-// Google Login
-// =========================
-
-// Sends Google ID/access token to backend.
-// Backend verifies the token and creates/logs in the user.
-
-export async function googleLoginUser({
-  idToken,
-  accessToken,
-}) {
+// ─── Google login ────────────────────────────────────────────────────────────
+export async function googleLoginUser({ idToken, accessToken }) {
   if (!idToken && !accessToken) {
-    throw new Error(
-      'Google token was not received'
-    )
+    throw new Error("Google token was not received");
   }
-
-  const res = await fetch(`${API_URL}/auth/google`, {
-    method: 'POST',
-    credentials: 'include',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      idToken,
-      accessToken,
-    }),
-  })
-
-  return handleResponse(res)
+  const { data } = await api.post("/auth/google", { idToken, accessToken });
+  return data;
 }

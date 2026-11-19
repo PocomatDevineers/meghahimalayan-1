@@ -1,48 +1,56 @@
 // src/api/cachedClient.js
+import api from './axiosInstance.js';
 import apiCache from '../utils/apiCache.js';
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api/v1";
 
 /**
- * Enhanced fetch with caching and request deduplication
+ * Enhanced fetch with caching and automatic token renewal.
+ *
+ * - Mutations (non-GET) always go through the axios instance so the
+ *   response interceptor can silently refresh an expired access token.
+ * - GET requests are served from cache when available; cache misses also
+ *   go through axios for the same token-renewal benefit.
  */
 export async function cachedFetch(endpoint, options = {}, cacheOptions = {}) {
-  const { 
-    ttl = 5 * 60 * 1000, // 5 minutes default
+  const {
+    ttl = 5 * 60 * 1000,
     skipCache = false,
-    credentials = 'include',
-    ...fetchOptions 
+    credentials: _creds, // ignored — axios handles credentials
+    ...axiosOptions
   } = { ...options, ...cacheOptions };
 
-  const url = endpoint.startsWith('http') ? endpoint : `${API_URL}${endpoint}`;
-  
-  const fullOptions = {
-    credentials,
-    ...fetchOptions,
-  };
+  const url = endpoint.startsWith("http") ? endpoint : `${API_URL}${endpoint}`;
+  const method = (axiosOptions.method || "GET").toUpperCase();
 
-  // Skip cache for mutations or when explicitly requested
-  if (skipCache || (fullOptions.method && fullOptions.method !== 'GET')) {
-    const response = await fetch(url, fullOptions);
-    if (!response.ok) {
-      const text = await response.text().catch(() => "");
-      throw new Error(`API error ${response.status}: ${text}`);
+  // ── Mutations ──────────────────────────────────────────────────────────────
+  if (skipCache || method !== "GET") {
+    let body = axiosOptions.body;
+    // body may be a JSON string from older callers — parse it back
+    if (typeof body === "string") {
+      try { body = JSON.parse(body); } catch { /* leave as string */ }
     }
-    
+
+    const { data } = await api.request({
+      method,
+      url: endpoint.startsWith("http") ? url : endpoint.replace(API_URL, "") || "/",
+      data: body,
+      headers: axiosOptions.headers,
+    });
+
     // Invalidate related cache entries on mutations
-    if (fullOptions.method && fullOptions.method !== 'GET') {
-      const pathParts = new URL(url).pathname.split('/');
-      const resource = pathParts[pathParts.length - 1] || pathParts[pathParts.length - 2];
-      apiCache.invalidate(resource);
-    }
-    
-    return response.json();
+    const pathParts = endpoint.split("/");
+    const resource = pathParts[pathParts.length - 1] || pathParts[pathParts.length - 2];
+    apiCache.invalidate(resource);
+
+    return data;
   }
 
-  // Use cached fetch for GET requests
+  // ── Cached GETs ────────────────────────────────────────────────────────────
   try {
-    return await apiCache.fetch(url, fullOptions, ttl);
+    return await apiCache.fetch(url, { credentials: "include" }, ttl);
   } catch (response) {
+    // apiCache throws the raw Response on cache-miss fetch failures
     if (response instanceof Response) {
       const text = await response.text().catch(() => "");
       throw new Error(`API error ${response.status}: ${text}`);

@@ -64,10 +64,6 @@ function RewardsPage() {
 
     getCatalog()
       .then((data) => {
-        console.log("REWARDS CATALOG:", data);
-        console.log("REWARD TIERS:", data.tiers);
-        console.log("TIER ORDER:", data.tierOrder);
-
         setTiers(data.tiers || {});
 
         setTierOrder(

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import PageBanner from "../components/PageBanner";
+import { csrfHeaders } from "../utils/csrfToken.js";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api/v1";
 
@@ -30,7 +31,7 @@ function Contact() {
       // (e.g. /messages), change this one URL.
       const res = await fetch(`${API_URL}/contact`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: csrfHeaders({ "Content-Type": "application/json" }),
         credentials: "include",   // sends cookie so logged-in user is linked to the message
         body: JSON.stringify(form),
       });
