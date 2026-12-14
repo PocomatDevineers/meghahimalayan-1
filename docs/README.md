@@ -6,32 +6,10 @@ Welcome to the central documentation hub for **Megha Himalayan**, Nepal's omnich
 
 ## 📂 Documentation Library
 
-This documentation suite consists of two dedicated manuals designed for internal operations and customer education:
+This documentation suite consists of four comprehensive manuals designed for all user roles and technical reference:
 
-### 1. [Administrator & Staff Operations Manual](./ADMIN_MANUAL.md)
-> **Audience:** Store Owners, Operations Managers, Optical Interns, and Technical Operators.
-- **Key Modules Covered:**
-  - **Admin Routing Architecture (Frontend & Backend):**
-    - Client-side `<AdminRoute>` guards, unauthenticated redirects, and role-based redirects (`intern` vs. `admin`)
-    - Dynamic sidebar filtering in `AdminLayout` (`INTERN_PATHS` filter)
-    - Code-splitting with `React.lazy()`, `<Suspense>`, and isolated `<ErrorBoundary>` blocks
-    - Complete frontend admin route inventory (16 distinct views)
-    - Backend security pipeline: `verifyUserAuth` (JWT cookie verification, password change checks) & `roleBasedAccess` (401/403 handlers)
-    - Complete backend admin REST API inventory with controller mappings
-    - Visual Mermaid request lifecycle flowchart
-  - **Live Dashboard:** Real-time WebSocket order events and financial counters
-  - **Catalog Management:** Eyeglasses, Contact Lenses, Watches, Perfumes, and multi-color variants
-  - **Prescription & Orders:** Optical verification ($SPH$, $CYL$, $Axis$, $PD$, doctor's slip photo review) & PDF tax invoices
-  - **Returns & Refunds:** Physical condition inspections and eSewa / Khalti / Bank transfer disbursals
-  - **Promotions & Marketing:** Fixed/percentage coupons, order caps, and public toggles
-  - **Loyalty Program:** 30-day points ledger, redemption limits, and automatic crediting
-  - **Media Library:** Cloudinary asset tree, folders, and moves
-  - **Standard Operating Procedures (SOPs):** Daily fulfillment and returns inspection checklists
-
----
-
-### 2. [Customer User Guide & Shopping Manual](./USER_MANUAL.md)
-> **Audience:** End-User Customers, Client Stakeholders, and Customer Support Representatives explaining customer-facing features.
+### 1. [Customer User Guide & Shopping Manual](./USER_MANUAL.md)
+> **Audience:** End-User Customers, Client Stakeholders, and Customer Support Representatives.
 - **Key Features Covered:**
   - Account Registration, Profile Setup & Address Management
   - Catalog Browsing, Search & Filter Navigation
@@ -48,15 +26,193 @@ This documentation suite consists of two dedicated manuals designed for internal
 
 ---
 
+### 2. [Administrator Operations Manual](./ADMIN_MANUAL.md)
+> **Audience:** Store Owners, Operations Managers, and System Administrators.
+- **Key Modules Covered:**
+  - **Admin Access & Authentication:** Role-based login and security
+  - **Dashboard & Analytics:** Real-time KPIs, revenue tracking, and business intelligence
+  - **Order Management:** Complete order lifecycle, status updates, tracking, and cancellations
+  - **Product Management:** Product creation, editing, inventory management (shared with interns)
+  - **User Management:** Customer accounts, role assignments, and user analytics
+  - **Coupon Management:** Discount codes, promotional campaigns, and usage tracking
+  - **Returns Management:** Return request processing, inspections, and refund disbursals
+  - **Media Library:** Digital asset management and organization (shared with interns)
+  - **Customer Support:** Message management and notification systems
+  - **Business Settings:** Store configuration, payment settings, and system preferences
+  - **Complete API Reference:** All admin endpoints with request/response examples
+
+---
+
+### 3. [Intern Operations Manual](./INTERN_MANUAL.md)
+> **Audience:** Content Management Interns, Product Catalog Interns, and Junior Staff.
+- **Key Responsibilities Covered:**
+  - **Product Management (Full Access):**
+    - Creating new product listings with complete information
+    - Writing compelling product descriptions with SEO optimization
+    - Managing product categories, tags, and specifications
+    - Uploading and optimizing product images
+    - Setting pricing, inventory, and stock levels
+    - Publishing and maintaining product catalog
+  - **Media Library Management (Full Access):**
+    - Organizing digital assets in folder structure
+    - Uploading images, videos, and documents
+    - Maintaining file naming conventions
+    - Image optimization and quality control
+    - Asset tagging and categorization
+  - **Content Quality Standards:**
+    - Product photography guidelines
+    - SEO best practices for e-commerce
+    - Brand voice and tone consistency
+    - Quality assurance checklists
+  - **Daily Workflows & Training:**
+    - Step-by-step task guides
+    - Time management and productivity tips
+    - Common mistakes to avoid
+    - Getting help and reporting issues
+
+---
+
+### 4. [Complete Routes & API Reference](./ROUTES_REFERENCE.md)
+> **Audience:** Developers, Technical Staff, and API Integration Teams.
+- **Technical Documentation:**
+  - **Frontend Routes:**
+    - All public, customer, admin, and intern routes
+    - Route parameters and navigation structure
+    - Role-based access requirements
+  - **API Endpoints (REST):**
+    - Complete endpoint inventory with HTTP methods
+    - Request/response schemas and examples
+    - Authentication and authorization details
+    - Query parameters and filtering options
+    - Error codes and handling patterns
+  - **Access Control:**
+    - Role permission matrix (Public, Customer, Intern, Admin)
+    - JWT authentication flow
+    - Rate limiting configuration
+    - CORS settings
+  - **Integration Guide:**
+    - Base URLs and versioning
+    - Request headers and formatting
+    - Response structure standards
+    - Best practices for API consumption
+
+---
+
 ## ⚡ Quick Navigation
+
+### By Role
+
+| I am a... | Start Here |
+| :--- | :--- |
+| **Customer / Shopper** | [User Manual](./USER_MANUAL.md) |
+| **System Administrator** | [Admin Manual](./ADMIN_MANUAL.md) |
+| **Intern / Content Manager** | [Intern Manual](./INTERN_MANUAL.md) |
+| **Developer / Technical Staff** | [Routes Reference](./ROUTES_REFERENCE.md) |
+
+### By Task
 
 | What are you trying to do? | Recommended Guide |
 | :--- | :--- |
-| **Understand how Admin Routes work (Frontend guards & Backend API pipeline)** | [Admin Manual: Section 2](./ADMIN_MANUAL.md#2-how-admin-routes-work-frontend--backend-routing-architecture) |
-| **Verify a customer's eye prescription & process an order** | [Admin Manual: Section 5](./ADMIN_MANUAL.md#5-optical-prescription--order-fulfillment-workflow) |
-| **Add a new frame or sunglasses with multi-color swatches** | [Admin Manual: Section 4](./ADMIN_MANUAL.md#4-product-catalog--variant-management) |
-| **Process a return and disburse an eSewa / Bank refund** | [Admin Manual: Section 6](./ADMIN_MANUAL.md#6-returns-physical-inspections--refund-disbursals) |
-| **Create a holiday discount code / coupon** | [Admin Manual: Section 7](./ADMIN_MANUAL.md#7-promotional-coupons--marketing-campaigns) |
-| **Learn how to enter sphere, cylinder, and PD for prescription glasses** | [User Manual: Section 4](./USER_MANUAL.md#4-customizing-lenses--submitting-prescriptions) |
-| **Track order status and download PDF invoices** | [User Manual: Section 9 & 10](./USER_MANUAL.md#9-shipping-delivery--pdf-invoices) |
-| **Request a return or exchange from customer account** | [User Manual: Section 11](./USER_MANUAL.md#11-returns-exchanges--warranty-policy) |
+| **Shop for products and place orders** | [User Manual: Shopping Features](./USER_MANUAL.md#shopping-features) |
+| **Track my order status** | [User Manual: Orders & Payments](./USER_MANUAL.md#orders--payments) |
+| **Request a product return** | [User Manual: Returns & Refunds](./USER_MANUAL.md#returns--refunds) |
+| **Use reward points** | [User Manual: Rewards Program](./USER_MANUAL.md#rewards-program) |
+| **Process customer orders** | [Admin Manual: Order Management](./ADMIN_MANUAL.md#order-management) |
+| **Add new products to catalog** | [Intern Manual: Product Management](./INTERN_MANUAL.md#product-management) |
+| **Upload and organize product images** | [Intern Manual: Media Library Management](./INTERN_MANUAL.md#media-library-management) |
+| **Create discount coupons** | [Admin Manual: Coupon Management](./ADMIN_MANUAL.md#coupon-management) |
+| **Process return requests** | [Admin Manual: Returns Management](./ADMIN_MANUAL.md#returns-management) |
+| **View sales analytics** | [Admin Manual: Analytics & Reports](./ADMIN_MANUAL.md#analytics--reports) |
+| **Integrate with API endpoints** | [Routes Reference: API Endpoints](./ROUTES_REFERENCE.md#api-endpoints) |
+| **Understand access permissions** | [Routes Reference: Role-Based Access](./ROUTES_REFERENCE.md#role-based-access-summary) |
+
+---
+
+## 🔐 Access Level Overview
+
+| Manual | Public | Customer | Intern | Admin | Developer |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| User Manual | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Admin Manual | ❌ | ❌ | Partial | ✅ | ✅ |
+| Intern Manual | ❌ | ❌ | ✅ | ✅ | ✅ |
+| Routes Reference | ❌ | ❌ | Partial | ✅ | ✅ |
+
+---
+
+## 📖 Documentation Scope
+
+### User Manual Covers:
+- ✅ Account creation and management
+- ✅ Product browsing and search
+- ✅ Shopping cart and checkout
+- ✅ Order tracking and history
+- ✅ Returns and refunds process
+- ✅ Rewards program usage
+- ✅ Wishlist and reviews
+- ✅ Customer support contact
+
+### Admin Manual Covers:
+- ✅ Dashboard and analytics
+- ✅ Order processing workflow
+- ✅ Product catalog oversight
+- ✅ User account management
+- ✅ Coupon creation and tracking
+- ✅ Returns processing and refunds
+- ✅ Media library management
+- ✅ Business settings configuration
+- ✅ Customer support tools
+- ✅ Complete admin API reference
+
+### Intern Manual Covers:
+- ✅ Product creation and editing
+- ✅ Product description writing
+- ✅ Image upload and optimization
+- ✅ Media library organization
+- ✅ SEO best practices
+- ✅ Content quality standards
+- ✅ Daily task workflows
+- ✅ Time management tips
+- ✅ Common mistakes to avoid
+- ✅ Getting help and support
+
+### Routes Reference Covers:
+- ✅ All frontend routes with access levels
+- ✅ Complete REST API endpoint list
+- ✅ Request/response schemas
+- ✅ Authentication mechanisms
+- ✅ Role permission matrix
+- ✅ Error codes and handling
+- ✅ Query parameters and filters
+- ✅ Rate limiting details
+- ✅ CORS configuration
+
+---
+
+## 🚀 Getting Started
+
+### For New Users:
+1. Read the [User Manual](./USER_MANUAL.md)
+2. Create your account at `/signup`
+3. Start shopping at `/shop`
+4. Join the rewards program at `/rewards`
+
+### For New Interns:
+1. Study the [Intern Manual](./INTERN_MANUAL.md)
+2. Login at `/admin/login` with provided credentials
+3. Access products at `/admin/products`
+4. Review media library at `/admin/media`
+5. Complete first-day checklist
+
+### For New Admins:
+1. Review the [Admin Manual](./ADMIN_MANUAL.md)
+2. Login at `/admin/login`
+3. Explore dashboard at `/admin/dashboard`
+4. Familiarize yourself with all sections
+5. Configure business settings
+
+### For Developers:
+1. Check the [Routes Reference](./ROUTES_REFERENCE.md)
+2. Review API endpoint documentation
+3. Understand authentication flow
+4. Test endpoints with provided examples
+5. Implement error handling

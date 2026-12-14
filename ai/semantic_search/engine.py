@@ -1,17 +1,19 @@
 """
 Semantic product search engine.
 
-Builds searchable text documents from product data, embeds them with a
-Sentence Transformer, indexes them in FAISS, and lets users search with
-natural-language queries (e.g. "fresh perfume for summer") without needing
-exact product keywords.
+Loads precomputed embeddings (generated offline) for fast startup, then uses
+fastembed for query-time embedding generation. Falls back to building embeddings
+on first use if precomputed files don't exist.
 
-MongoDB (via product_service) remains the source of truth for product
-data - FAISS only stores vectors + product ID mappings, never the full
-product database.
+MongoDB (via product_service) remains the source of truth for product data.
 """
 
 from typing import Optional
+from pathlib import Path
+import json
+import logging
+
+import numpy as np
 
 from semantic_search.embeddings import (
     EMBEDDING_DIMENSION,
@@ -22,20 +24,70 @@ from semantic_search.index import ProductVectorIndex
 from shared import product_service
 from shared.utils import build_product_text
 
+logger = logging.getLogger(__name__)
+
 DEFAULT_TOP_K = 5
 
 _index: Optional[ProductVectorIndex] = None
 
+# Paths to precomputed embeddings
+_DATA_DIR = Path(__file__).parent.parent / "data"
+_EMBEDDINGS_FILE = _DATA_DIR / "product_embeddings.npy"
+_IDS_FILE = _DATA_DIR / "product_ids.json"
+
+
+def load_precomputed_embeddings() -> tuple[Optional[np.ndarray], Optional[list[str]]]:
+    """
+    Load precomputed embeddings from disk if available.
+    
+    Returns:
+        (embeddings, product_ids) or (None, None) if files don't exist
+    """
+    if not _EMBEDDINGS_FILE.exists() or not _IDS_FILE.exists():
+        logger.info("Precomputed embeddings not found, will build on first use")
+        return None, None
+    
+    try:
+        embeddings = np.load(_EMBEDDINGS_FILE)
+        with open(_IDS_FILE) as f:
+            product_ids = json.load(f)
+        
+        logger.info(
+            f"Loaded precomputed embeddings: {len(product_ids)} products, "
+            f"shape {embeddings.shape}"
+        )
+        return embeddings, product_ids
+    
+    except Exception as e:
+        logger.warning(f"Failed to load precomputed embeddings: {e}")
+        return None, None
+
 
 def build_index(products: Optional[list[dict]] = None) -> ProductVectorIndex:
     """
-    Build (or rebuild) the FAISS index from current product data.
-    Call this once at startup, and again whenever product data changes.
+    Build (or rebuild) the index from current product data.
+    
+    Strategy:
+        1. Try to load precomputed embeddings
+        2. If not available, generate embeddings with fastembed
     """
     global _index
 
     all_products = products if products is not None else product_service.get_all_products()
-
+    
+    # Try precomputed embeddings first
+    embeddings, precomputed_ids = load_precomputed_embeddings()
+    
+    if embeddings is not None and precomputed_ids is not None:
+        # Use precomputed embeddings
+        _index = ProductVectorIndex(dimension=EMBEDDING_DIMENSION)
+        _index.build(embeddings, precomputed_ids)
+        logger.info(f"Semantic search index built from precomputed embeddings")
+        return _index
+    
+    # Fallback: generate embeddings with fastembed
+    logger.info("Generating embeddings with fastembed (first-time setup)...")
+    
     texts = [build_product_text(p) for p in all_products]
     product_ids = [p["id"] for p in all_products]
 
@@ -44,6 +96,9 @@ def build_index(products: Optional[list[dict]] = None) -> ProductVectorIndex:
     _index = ProductVectorIndex(dimension=EMBEDDING_DIMENSION)
     if embeddings is not None and len(embeddings) > 0:
         _index.build(embeddings, product_ids)
+        logger.info(f"Semantic search index built with fastembed: {len(product_ids)} products")
+    else:
+        logger.warning("No products to index")
 
     return _index
 
@@ -59,6 +114,8 @@ def get_index() -> ProductVectorIndex:
 def search_products(query: str, top_k: int = DEFAULT_TOP_K) -> list[dict]:
     """
     Search products using a natural-language query.
+    
+    Uses fastembed to generate query embedding (lazy-loaded on first query).
     Returns matching products with similarity scores, sorted by relevance.
     """
     index = get_index()

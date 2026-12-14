@@ -1,267 +1,544 @@
-# 👓 Megha Himalayan — Customer User Guide & Shopping Manual
+# Mega Himalayan - User Manual
 
-> **Welcome to Megha Himalayan!**  
-> Nepal’s premium destination for designer eyeglasses, prescriptive contact lenses, precision watches, and luxury perfumes. This guide explains how to browse products, select the right frames, submit optical prescriptions, track orders, and redeem rewards.
-
----
-
-## 📑 Table of Contents
-1. [Creating & Managing Your Account](#1-creating--managing-your-account)
-2. [Browsing & Finding Products](#2-browsing--finding-products)
-3. [How to Choose the Right Eyewear for You](#3-how-to-choose-the-right-eyewear-for-you)
-4. [Customizing Lenses & Submitting Prescriptions](#4-customizing-lenses--submitting-prescriptions)
-5. [Wishlist & Sharing Product Reviews](#5-wishlist--sharing-product-reviews)
-6. [Shopping Cart, Coupons & Reward Points](#6-shopping-cart-coupons--reward-points)
-7. [The 3-Step Checkout Process](#7-the-3-step-checkout-process)
-8. [Accepted Payment Methods in Nepal](#8-accepted-payment-methods-in-nepal)
-9. [Shipping, Delivery & PDF Invoices](#9-shipping-delivery--pdf-invoices)
-10. [Tracking Orders & Order Statuses](#10-tracking-orders--order-statuses)
-11. [Returns, Exchanges & Warranty Policy](#11-returns-exchanges--warranty-policy)
-12. [Customer Support & Contact Info](#12-customer-support--contact-info)
-13. [Frequently Asked Questions (FAQ)](#13-frequently-asked-questions-faq)
+## Table of Contents
+1. [Getting Started](#getting-started)
+2. [Account Management](#account-management)
+3. [Shopping Features](#shopping-features)
+4. [Orders & Payments](#orders--payments)
+5. [Returns & Refunds](#returns--refunds)
+6. [Rewards Program](#rewards-program)
+7. [Support & Help](#support--help)
 
 ---
 
-## 1. Creating & Managing Your Account
+## Getting Started
 
-Having an account on Megha Himalayan unlocks order tracking, a personalized wishlist, optical prescription saving, and automatic loyalty points.
+### Creating Your Account
 
-### Sign Up & Login
-- **Sign Up (`/signup`):** Enter your full name, email address, phone number, and a secure password.
-- **Login (`/login`):** Log in with your email and password.
-- **Forgot Password (`/forgot-password`):** Enter your registered email address to receive a secure password reset link.
+1. Visit the website and click **Sign Up** in the top navigation
+2. Fill in your details:
+   - Full Name
+   - Email Address
+   - Password (minimum 8 characters)
+   - Phone Number
+3. Agree to Terms & Conditions
+4. Click **Create Account**
+5. You'll receive a welcome email confirmation
 
-### Managing Your Profile (`/account`)
-- View and update your **Full Name**, **Email**, and **Phone Number**.
-- Save your default **Delivery Address** (Street Address, City, Province, and Postal Code) for one-click checkout.
-- Review your **Lifetime Order History** and total **Accumulated Reward Points**.
+### Logging In
+
+1. Click **Login** in the navigation bar
+2. Enter your email and password
+3. Click **Sign In**
+4. You can also use **Social Login** (Google/Facebook)
+
+**Route:** `/login`
+
+### Forgot Password?
+
+1. Click **Forgot Password** on the login page
+2. Enter your registered email
+3. Check your inbox for a password reset link
+4. Click the link and create a new password
+5. Your password is now updated!
+
+**Routes:** 
+- `/forgot-password`
+- `/password/reset/:token`
 
 ---
 
-## 2. Browsing & Finding Products
+## Account Management
+
+### View Your Profile
+
+Access your account dashboard to manage all your information.
+
+**Route:** `/account`
+
+### Update Personal Information
+
+1. Go to your **Account** page
+2. Click **Edit Profile**
+3. Update your:
+   - Name
+   - Email
+   - Phone Number
+4. Click **Save Changes**
+
+### Change Password
+
+1. Navigate to **Account** → **Security**
+2. Enter your current password
+3. Enter your new password (twice)
+4. Click **Update Password**
+
+### Managing Addresses
+
+#### Add New Address
+1. Go to **Account** → **Addresses**
+2. Click **Add New Address**
+3. Fill in:
+   - Street Address
+   - City
+   - State/Province
+   - Postal Code
+   - Country
+   - Phone Number
+4. Mark as **Default Address** (optional)
+5. Click **Save Address**
+
+#### Edit Address
+1. Find the address in your address book
+2. Click **Edit**
+3. Make changes
+4. Click **Update**
+
+#### Delete Address
+1. Find the address you want to remove
+2. Click **Delete**
+3. Confirm deletion
+
+---
+
+## Shopping Features
+
+### Browsing Products
 
 **Route:** `/shop`
 
-### Explore by Vertical:
-1. **Eyeglasses:** Prescription frames, blue-light blocking glasses, zero-power fashion glasses, and sunglasses.
-2. **Contact Lenses:** Daily, monthly, and yearly disposable lenses, colored cosmetic lenses, and toric lenses.
-3. **Watches:** Analog, chronograph, quartz, and automatic luxury timepieces.
-4. **Perfumes:** Eau de Parfum (EDP) and Eau de Toilette (EDT) fragrances for men, women, and unisex.
+#### View All Products
+- Navigate to the **Shop** page
+- Browse through our complete product catalog
 
-### Filter & Search:
-- **Instant Search Bar:** Search by brand (e.g., *Ray-Ban*, *Oakley*), style name, or frame color.
-- **Category & Gender Filter:** Refine by `Men`, `Women`, `Kids`, or `Unisex`.
-- **Material Filter:** Filter by frame build (Acetate, Titanium, Metal, TR-90).
-- **Price Range Filter:** Set minimum and maximum price thresholds.
-- **Sort By:** Sort by *Newest Arrivals*, *Price: Low to High*, *Price: High to Low*, or *Customer Rating*.
+#### Filter Products
+Use filters to narrow down your search:
+- **Category**: Eyeglasses, Sunglasses, Watches, Perfumes, etc.
+- **Brand**: Select your favorite brands
+- **Price Range**: Set minimum and maximum price
+- **Frame Material**: Metal, Plastic, Wood, etc.
+- **Gender**: Men, Women, Unisex
+- **Color**: Filter by frame color
 
----
+#### Search Products
+1. Use the search bar in the navigation
+2. Type product name, brand, or keywords
+3. Press Enter to see results
 
-## 3. How to Choose the Right Eyewear for You
+**Route:** `/search`
 
-**Route:** `/how-to-choose-eyewear`
+### Product Details
 
-Finding the perfect frame balance comes down to four key considerations:
+**Route:** `/product/:id`
 
-### A. Matching Your Face Shape
-| Face Shape | Characteristics | Recommended Frame Shapes | Frames to Avoid |
-| :--- | :--- | :--- | :--- |
-| **Oval** | Balanced proportions with slightly narrower chin | Wayfarer, Round, Square, Rectangle, Aviator, Cat-Eye (Versatile) | Oversized frames that disrupt balance |
-| **Round** | Equal width and length with soft curves | Rectangle, Square, Wayfarer, Geometric | Circular or small round frames |
-| **Square** | Broad forehead and strong, angular jawline | Round, Oval, Aviator, Cat-Eye | Sharp geometric or rectangular frames |
-| **Heart** | Broad forehead tapering down to a narrow chin | Bottom-heavy frames, Round, Oval, Light Metal | Top-heavy or thick browline frames |
-| **Diamond** | High, defined cheekbones with narrow forehead and jaw | Cat-Eye, Oval, Browline, Rimless | Narrow or small frames |
+View comprehensive product information:
+- High-quality product images
+- Product name and brand
+- Current price and discounts
+- Detailed description
+- Specifications
+- Available colors and sizes
+- Stock availability
+- Customer reviews and ratings
 
-### B. Frame Materials
-- **Acetate:** Lightweight, rich vibrant colors, hypoallergenic, durable.
-- **Titanium:** Ultra-lightweight, extremely durable, rust-proof, luxury feel.
-- **Stainless Metal:** Sleek, minimalist, classic profile with adjustable nose pads.
-- **TR-90:** Highly flexible polymer, virtually indestructible, ideal for sports and active daily wear.
+### Customer Reviews
 
-### C. Matching Skin Tone
-- **Warm Skin Tones (Yellow/Peach undertones):** Earthy colors, tortoise, gold, honey, olive, warm brown.
-- **Cool Skin Tones (Pink/Blue undertones):** Black, silver, gunmetal, navy, deep plum, crystal clear.
+#### Read Reviews
+- Scroll to the **Reviews** section on any product page
+- View overall rating and individual reviews
+- See helpful/verified purchase badges
 
----
+#### Write a Review
+1. You must purchase the product first
+2. Go to **Orders** → Find your order
+3. Click **Write Review**
+4. Rate the product (1-5 stars)
+5. Write your review (optional)
+6. Submit
 
-## 4. Customizing Lenses & Submitting Prescriptions
+#### Edit Your Review
+1. Go to the product page
+2. Find your review
+3. Click **Edit**
+4. Make changes and save
 
-When you select an eyeglasses frame or prescriptive contact lenses, customize your optical lens preferences directly on the **Product Details** page:
+### Wishlist
 
-### Step 1: Select Your Lens Purpose
-- **Zero Power / Cosmetic:** Clear lenses with protective hard coating for fashion and non-prescription daily wear.
-- **Blue Cut / Digital Screen Protection:** Specialized blue-violet light filtration to reduce digital eye strain from computers, tablets, and smartphones.
-- **Single Vision Prescription:** Custom optical lenses crafted for either distance correction (myopia) or reading (hyperopia).
-- **Progressive / Bifocal:** Multi-focal lenses providing seamless vision across distance, intermediate, and near viewing zones.
+**Route:** `/wishlist`
 
-### Step 2: Choose How to Submit Your Prescription
-You can provide your optical prescription in one of two ways:
+#### Add to Wishlist
+1. Click the **heart icon** on any product card
+2. Product is added to your wishlist
+3. View all saved items on the Wishlist page
 
-#### Option A: Manual Entry
-Enter the numbers exactly as written on your doctor's prescription slip:
-- **Sphere ($SPH$):** Measures optical power from `+8.00` down to `-12.00` in 0.25 steps.
-- **Cylinder ($CYL$):** Measures astigmatism correction.
-- **Axis:** Required if Cylinder is present; angle between `0°` and `180°`.
-- **Add Power ($ADD$):** Reading addition for bifocals or progressive lenses.
-- **Pupillary Distance ($PD$):** Distance in millimeters between the centers of your pupils (e.g., `62mm` or `PD Right: 31mm / PD Left: 31mm`). This ensures the optical center of the lens aligns with your eyes.
-
-#### Option B: Photo Upload (Recommended)
-Simply snap a clear, well-lit photo of your doctor's or optometrist's prescription slip with your phone and upload it (`JPG`, `PNG`, or `PDF`). Our certified optical team will read the values directly from the prescription before edging your lenses.
-
----
-
-## 5. Wishlist & Sharing Product Reviews
-
-### Wishlist (`/wishlist`)
-- Click the **Heart Icon** on any product card or detail page to save frames you love.
-- Access your saved favorites anytime from the navigation header to compare styles or buy later.
-
-### Authentic Customer Reviews
-- Real buyers can submit verified customer reviews with:
-  - **Star Rating (1 to 5 Stars)**
-  - **Written Feedback & Styling Comments**
-  - **Photo Uploads (up to 3 images, max 5MB each)**
-  - **Video Review Uploads (max 25MB)**
-- Read community feedback and check our **AI Sentiment Summary** to see at a glance what other shoppers say about frame comfort, build quality, and optical clarity.
+#### Remove from Wishlist
+- Click the heart icon again, or
+- Go to Wishlist page and click **Remove**
 
 ---
 
-## 6. Shopping Cart, Coupons & Reward Points
+## Orders & Payments
+
+### Shopping Cart
 
 **Route:** `/cart`
 
-### The Shopping Cart
-- Review selected frames, lens coatings, prescription snapshots, and color variations.
-- Adjust quantities or remove items.
-- View live subtotal and free shipping status indicators.
+#### Add Items to Cart
+1. Browse products
+2. Select quantity and options (color, size)
+3. Click **Add to Cart**
 
-### Applying Promotional Coupons
-- Have a promotional code (e.g., `DASHAIN15`)?
-- Enter the code in the **Coupon Code** input box and click **Apply**.
-- The discount will instantly be subtracted from your subtotal.
+#### Manage Cart
+- Update quantities using +/- buttons
+- Remove items with the **Remove** button
+- Cart automatically calculates:
+  - Subtotal
+  - Shipping charges
+  - Tax
+  - Discounts
+  - Total amount
 
-### Redeeming Reward Points (`PointsRedeemBox`)
-- Every **10 Points = Rs. 1 cash discount**.
-- If you have an active points balance, enter the number of points you wish to redeem.
-- *Policy Cap:* Points can cover up to **20%** of your order total. The system automatically calculates your maximum allowed points deduction.
-
----
-
-## 7. The 3-Step Checkout Process
+### Checkout Process
 
 **Route:** `/checkout`
 
-Our streamlined checkout ensures a smooth buying experience:
+#### Step 1: Shipping Information
+1. Select or add a delivery address
+2. Enter contact details
+3. Click **Continue to Payment**
 
-```
-[1. Delivery Details] ──► [2. Payment Method] ──► [3. Review & Place Order]
-```
+#### Step 2: Apply Coupons (Optional)
+1. Enter coupon code in the **Promo Code** field
+2. Click **Apply**
+3. Discount is automatically calculated
 
-1. **Step 1: Delivery Details**
-   - Provide your **Full Name**, **Valid Nepal Mobile Number** (e.g., `98XXXXXXXX`), **Email Address**, and complete **Street Address, City, and Province**.
-2. **Step 2: Payment Method**
-   - Choose between **Cash on Delivery (COD)**, **eSewa**, **Khalti**, or **Direct Bank Transfer**.
-3. **Step 3: Review & Place Order**
-   - Verify items, prescription snapshot, delivery address, shipping fee, applied discounts, and net total.
-   - Click **Place Order**. You will be redirected to the secure payment portal (for eSewa/Khalti) or to your instant **Order Confirmation** page.
+#### Step 3: Payment
+1. Choose payment method:
+   - **Credit/Debit Card**
+   - **Digital Wallets** (Khalti, eSewa)
+   - **Cash on Delivery** (if available)
+2. Enter payment details
+3. Review your order summary
+4. Click **Place Order**
 
----
+#### Order Confirmation
+- You'll see a confirmation message
+- Order details are sent to your email
+- Track your order from the Orders page
 
-## 8. Accepted Payment Methods in Nepal
+**Route:** `/order-confirmation`
 
-| Payment Option | How It Works | Ideal For |
-| :--- | :--- | :--- |
-| **Cash on Delivery (COD)** | Pay in cash directly to the delivery rider when your package arrives at your doorstep. | Shoppers who prefer inspecting package arrival before payment. |
-| **eSewa** | Instant digital wallet checkout via eSewa mobile app or web portal. | Quick, zero-fee digital payments across Nepal. |
-| **Khalti** | Instant digital wallet checkout via Khalti MPIN or OTP verification. | Fast wallet checkouts and cashback promotions. |
-| **Direct Bank Transfer** | Transfer funds via Mobile Banking or ConnectIPS and upload your receipt screenshot. | High-value luxury watch or optical orders. |
+### View Your Orders
 
----
+**Route:** `/orders`
 
-## 9. Shipping, Delivery & PDF Invoices
+Access all your orders:
+- Order number and date
+- Items ordered
+- Order status (Processing, Shipped, Delivered, etc.)
+- Total amount paid
+- Tracking information (when available)
 
-### Shipping Rates & Timelines
-- **Free Shipping:** All orders of **Rs. 5,000 or above** qualify for free delivery nationwide across Nepal.
-- **Standard Shipping:** Orders below Rs. 5,000 have a flat shipping rate of **Rs. 200**.
-- **Delivery Windows:**
-  - **Kathmandu Valley:** 24 to 48 business hours.
-  - **Major Cities (Pokhara, Biratnagar, Chitwan, Butwal, etc.):** 2 to 4 business days.
-  - **Remote / Outstation Areas:** 4 to 7 business days.
+### Track an Order
 
-### Tax Invoices (PDF Download)
-You can download an official digital tax invoice containing order numbers, line items, prescription snapshots, and payment details anytime:
-- Go to **Account > Orders (`/orders`)**.
-- Click **Download Invoice** on any order card.
+1. Go to **Orders** page
+2. Click on the order you want to track
+3. View detailed status:
+   - Order Placed
+   - Payment Confirmed
+   - Processing
+   - Shipped
+   - Out for Delivery
+   - Delivered
 
----
+### Cancel an Order
 
-## 10. Tracking Orders & Order Statuses
-
-Track the progress of your order in real time from **My Orders (`/orders`)**:
-
-| Status Badge | What It Means |
-| :--- | :--- |
-| 🟡 **Processing** | Your order has been placed. Our optical team is verifying your prescription and preparing the frames. |
-| 🔵 **Confirmed** | Your prescription and payment are verified; custom optical lenses are being edged and assembled in our lab. |
-| 🟣 **Shipped** | Your package has passed quality inspection and has been handed over to our courier partner. |
-| 🟢 **Delivered** | Package received! Your reward points are automatically credited to your account. |
-| 🔴 **Cancelled** | Order was cancelled either upon your request or due to an invalid prescription / out-of-stock item. |
-
----
-
-## 11. Returns, Exchanges & Warranty Policy
-
-**Routes:** Request Return: `/order/:id/return` | My Returns: `/my-returns`
-
-We want you to love your eyewear. If you experience fitting discomfort or prescription issues, we provide a hassle-free return and exchange process.
-
-### Return Window & Eligibility:
-- Returns must be requested within our eligible return window from the date of delivery.
-- Frames, watches, and perfumes must be returned with their original protective case, microfiber cloth, warranty cards, and packaging intact.
-- Custom prescription lenses cut specifically for unique prescriptions may be subject to evaluation depending on whether optical error occurred.
-
-### How to Request a Return:
-1. Go to **My Orders (`/orders`)** and select the order.
-2. Click **Request Return / Exchange**.
-3. Select the items you wish to return and choose the return reason:
-   - *Wrong Item Received*
-   - *Damaged Item*
-   - *Not As Described*
-   - *Changed Mind*
-   - *Missing Parts / Accessories*
-4. Upload 1–3 clear photographs showing the item and packaging.
-5. **For Cash on Delivery (COD) Orders:** Enter your bank account details (Bank Name, Account Holder Name, Account Number) or eSewa/Khalti ID so we can disburse your refund.
-6. Submit your request. Our support team reviews requests within 24 business hours.
-7. Once your return is received and inspected at our depot, your refund will be disbursed directly to your account.
+1. Go to **Orders** page
+2. Find the order (must be in "Processing" status)
+3. Click **Cancel Order**
+4. Select cancellation reason
+5. Confirm cancellation
+6. Refund will be processed within 7-10 business days
 
 ---
 
-## 12. Customer Support & Contact Info
+## Returns & Refunds
 
-Have a question about your lens power, frame sizing, or delivery? Reach out to us:
+### Return Policy
 
-- **Store Address:** Kathmandu, Nepal
-- **Phone Support:** +977 98XXXXXXXX
-- **WhatsApp Support:** Instant messaging support available during business hours
-- **Email:** support@meghahimalayan.com
-- **Online Form:** Visit `/contact` to send an instant message
-- **Operating Hours:** Sunday – Friday: 10:00 AM – 7:00 PM NPT
+**Route:** `/returns`
+
+View our complete return policy including:
+- Return eligibility (30-day window)
+- Conditions for returns
+- Items that cannot be returned
+- Refund processing times
+
+### Request a Return
+
+**Route:** `/order/:id/return`
+
+#### Steps to Return an Item
+
+1. Go to **Orders** page
+2. Find the order you want to return
+3. Click **Return Items**
+4. Select items to return
+5. Choose return reason:
+   - Defective/Damaged
+   - Wrong item received
+   - Size/fit issues
+   - Changed mind
+   - Other
+6. Upload photos of the item (if applicable)
+7. Add detailed description
+8. Submit return request
+
+### Track Your Returns
+
+**Route:** `/my-returns`
+
+Monitor all your return requests:
+- Return request number
+- Date submitted
+- Items being returned
+- Return status:
+  - Pending Review
+  - Approved
+  - Return Shipped
+  - Inspection in Progress
+  - Refund Approved
+  - Refund Processed
+  - Rejected
+- Refund amount
+- Tracking information for return shipment
+
+### Cancel a Return Request
+
+1. Go to **My Returns** page
+2. Find the return (must be "Pending Review" status)
+3. Click **Cancel Return**
+4. Confirm cancellation
 
 ---
 
-## 13. Frequently Asked Questions (FAQ)
+## Rewards Program
 
-### Q: What if I don't know my Pupillary Distance (PD)?
-**A:** Most optometrists write your PD on your prescription slip. If it is not listed, you can request it during your eye exam, visit our guide at `/how-to-choose-eyewear` to learn how to measure it with a millimeter ruler, or upload your prescription and our support team will assist you.
+**Route:** `/rewards`
 
-### Q: Can I buy frames without prescription lenses?
-**A:** Yes! Select **Zero Power / Cosmetic** lenses or purchase the frame as-is.
+### How Rewards Work
 
-### Q: How do I earn loyalty points?
-**A:** Simply log in to your account and shop! Every Rs. 100 spent earns 1 Reward Point. Points automatically credit once your order is marked Delivered.
+Earn Mega Coins on every purchase and redeem them for discounts!
 
-### Q: Can I change my delivery address after placing an order?
-**A:** Yes, if your order is still in `Processing` status. Contact our customer care hotline or WhatsApp immediately with your Order Number. Once an order is marked `Shipped`, route modifications may take extra time.
+#### Earning Coins
+- **Sign Up Bonus**: 100 coins
+- **Purchase Rewards**: 1 coin per Rs. 100 spent
+- **Review Products**: 50 coins per review
+- **Birthday Bonus**: Special coins on your birthday
+- **Referral Bonus**: Earn when friends make their first purchase
 
-### Q: What should I do if my glasses arrive and my vision feels blurry?
-**A:** New prescription lenses often require an adaptation period of 3 to 7 days, especially when switching to higher powers or progressive lenses. If discomfort continues after 7 days, initiate a return request under `/order/:id/return` or contact our support opticians for assistance.
+#### Coins Value
+- **100 Mega Coins = Rs. 10 discount**
+
+### View Your Balance
+- Check your current coin balance on the Rewards page
+- View transaction history
+- See coins earned and redeemed
+
+### Redeem Coins
+
+1. Go to **Checkout** page
+2. Select **Use Mega Coins**
+3. Enter number of coins to redeem
+4. Discount is automatically applied
+5. Complete your purchase
+
+### Coins Expiry
+- Coins expire after 12 months of inactivity
+- Use them or lose them!
+
+---
+
+## Support & Help
+
+### Shipping Information
+
+**Route:** `/shipping`
+
+Learn about:
+- Shipping zones and rates
+- Estimated delivery times
+- Tracking your shipment
+- International shipping options
+
+### Frequently Asked Questions
+
+**Route:** `/faq`
+
+Find quick answers to common questions:
+- Account and login issues
+- Order and payment questions
+- Shipping and delivery
+- Returns and refunds
+- Product information
+- Rewards program
+
+### Contact Customer Support
+
+**Route:** `/contact`
+
+#### Get in Touch
+
+1. Visit the **Contact** page
+2. Fill out the contact form:
+   - Your Name
+   - Email Address
+   - Subject
+   - Message
+3. Click **Send Message**
+4. Our team will respond within 24-48 hours
+
+#### Contact Information
+- **Email**: support@megahimalayan.com
+- **Phone**: [Phone Number]
+- **Business Hours**: Mon-Fri, 9 AM - 6 PM
+
+### Eyewear Guide
+
+**Route:** `/how-to-choose-eyewear`
+
+Expert tips on:
+- Choosing the right frame for your face shape
+- Understanding lens types
+- Frame materials explained
+- Style guides and trends
+- Maintenance and care tips
+
+### Legal Information
+
+#### Privacy Policy
+**Route:** `/privacy`
+
+Learn how we protect your personal information and data.
+
+#### Terms & Conditions
+**Route:** `/terms`
+
+Read our terms of service, user agreements, and policies.
+
+---
+
+## Quick Reference - All User Routes
+
+### Public Pages
+- `/` - Home Page
+- `/shop` - Product Catalog
+- `/product/:id` - Product Details
+- `/search` - Search Results
+- `/how-to-choose-eyewear` - Eyewear Guide
+
+### Authentication
+- `/login` - User Login
+- `/signup` - Create Account
+- `/forgot-password` - Password Recovery
+- `/password/reset/:token` - Reset Password
+
+### User Account
+- `/account` - Account Dashboard
+- `/orders` - Order History
+- `/wishlist` - Saved Items
+- `/rewards` - Rewards Program
+
+### Shopping
+- `/cart` - Shopping Cart
+- `/checkout` - Checkout Process
+- `/order-confirmation` - Order Success
+- `/order-failed` - Payment Failed
+
+### Returns
+- `/returns` - Return Policy
+- `/my-returns` - My Return Requests
+- `/order/:id/return` - Create Return Request
+
+### Information
+- `/shipping` - Shipping Info
+- `/faq` - FAQs
+- `/contact` - Contact Us
+- `/privacy` - Privacy Policy
+- `/terms` - Terms & Conditions
+
+---
+
+## Tips for Best Experience
+
+### Shopping Tips
+1. **Create a Wishlist**: Save items you like for later
+2. **Enable Notifications**: Get alerts on price drops and new arrivals
+3. **Check Reviews**: Read what other customers say
+4. **Use Filters**: Narrow down products quickly
+5. **Subscribe to Newsletter**: Get exclusive deals
+
+### Account Security
+1. **Use Strong Passwords**: Mix letters, numbers, and symbols
+2. **Update Password Regularly**: Change every 3-6 months
+3. **Logout on Shared Devices**: Always logout when done
+4. **Verify Emails**: Check sender before clicking links
+5. **Enable Two-Factor Authentication**: (if available)
+
+### Order Management
+1. **Save Addresses**: Pre-save addresses for quick checkout
+2. **Track Orders**: Monitor delivery progress
+3. **Keep Receipts**: Save order confirmation emails
+4. **Review Products**: Help others with your feedback
+5. **Use Rewards**: Don't let coins expire
+
+---
+
+## Troubleshooting
+
+### Can't Login?
+- Verify email and password
+- Try password reset
+- Clear browser cache
+- Check if account is verified
+
+### Order Issues?
+- Check order status in Orders page
+- Contact support with order number
+- Review our return policy
+
+### Payment Failed?
+- Verify card details
+- Check bank balance
+- Try different payment method
+- Contact your bank
+
+### Not Receiving Emails?
+- Check spam/junk folder
+- Add us to safe senders
+- Verify email address in account
+- Contact support
+
+---
+
+## Newsletter & Marketing
+
+### Subscribe to Newsletter
+Stay updated with:
+- New product launches
+- Exclusive discounts
+- Style tips and trends
+- Special events and sales
+
+### Unsubscribe
+If you wish to stop receiving marketing emails:
+- Click **Unsubscribe** link at bottom of any email
+- Or contact support to opt-out
+
+---
+
+**Need More Help?**
+
+Visit our [Contact Page](/contact) or email us at support@megahimalayan.com
+
+Thank you for shopping with Mega Himalayan! 🏔️

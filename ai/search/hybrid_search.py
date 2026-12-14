@@ -41,11 +41,11 @@ def hybrid_search(
     rrf_k: int = DEFAULT_RRF_K,
 ) -> list[dict]:
     """
-    Hybrid product search pipeline.
+    Hybrid product search pipeline with graceful fallbacks.
 
     Retrieval stages:
         - BM25 keyword search
-        - Semantic search
+        - Semantic search (with fallback if unavailable)
         - Fuzzy search  (typo-tolerant, token-level)
 
     Query correction:
@@ -87,36 +87,45 @@ def hybrid_search(
         )
 
     # ---------------------------------------------------------
-    # 2. Retrieve candidates
+    # 2. Retrieve candidates with fallbacks
     # ---------------------------------------------------------
 
-    # BM25 and semantic use the corrected query so typos don't kill recall.
-    # Fuzzy search uses the raw query — it handles typos natively.
+    retrieval_results = []
+    
+    # BM25 keyword search (always available)
     keyword_results = search_keywords(
         corrected_query,
         top_k=retrieval_k,
     )
+    retrieval_results.append(keyword_results)
 
-    semantic_results = search_semantic(
-        query,
-        top_k=retrieval_k,
-    )
+    # Semantic search (may fail on cold start or if fastembed unavailable)
+    try:
+        semantic_results = search_semantic(
+            query,
+            top_k=retrieval_k,
+        )
+        retrieval_results.append(semantic_results)
+    except Exception as e:
+        logger.warning(f"Semantic search failed: {e}, continuing with other methods")
 
+    # Fuzzy search (always available)
     fuzzy_results = search_fuzzy(
         query,
         top_k=retrieval_k,
     )
+    retrieval_results.append(fuzzy_results)
 
     # ---------------------------------------------------------
     # 3. Fuse retrieval results using RRF
     # ---------------------------------------------------------
 
+    if not retrieval_results:
+        logger.error("All retrieval methods failed")
+        return []
+    
     fused_results = reciprocal_rank_fusion(
-        [
-            keyword_results,
-            semantic_results,
-            fuzzy_results,
-        ],
+        retrieval_results,
         k=rrf_k,
     )
 

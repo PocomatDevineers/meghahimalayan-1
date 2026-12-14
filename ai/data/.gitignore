@@ -1,0 +1,8 @@
+# Ignore everything in this directory
+*
+
+# Except these files (precomputed embeddings)
+!.gitignore
+!product_embeddings.npy
+!product_ids.json
+!README.md

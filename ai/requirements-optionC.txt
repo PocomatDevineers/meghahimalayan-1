@@ -1,0 +1,17 @@
+# Option C: Use fastembed (ONNX) instead of sentence-transformers
+fastapi==0.115.0
+python-dotenv==1.0.1
+pydantic==2.9.0
+pydantic-settings==2.5.0
+
+# Vector & ML
+numpy>=1.26.4
+fastembed>=0.9.1
+
+# NLP & Search
+vaderSentiment==3.3.2
+rank-bm25==0.2.2
+rapidfuzz==3.10.0
+
+# Database
+pymongo==4.10.1

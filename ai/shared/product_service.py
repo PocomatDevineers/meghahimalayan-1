@@ -5,7 +5,6 @@ Product data access layer.
 from typing import Optional
 import re
 
-import pandas as pd
 from bson import ObjectId
 
 from database.connection import products_collection
@@ -162,52 +161,3 @@ def filter_products(
         ]
     products = products_collection.find(query)
     return [_product_to_dict(product) for product in products]
-
-
-def get_products_dataframe() -> pd.DataFrame:
-    products = get_all_products()
-    if not products:
-        return pd.DataFrame()
-
-    df = pd.DataFrame(products)
-
-    df["price"] = pd.to_numeric(df["price"], errors="coerce").fillna(0)
-    df["rating"] = pd.to_numeric(df["rating"], errors="coerce").fillna(0)
-    df["product_id"] = df["id"].astype(str)
-    df["image"] = df["image_url"].fillna("").astype(str)
-
-    attribute_columns = [
-        "color",
-        "frameShape",
-        "frameMaterial",
-        "frameColor",
-        "lensType",
-        "watchType",
-        "dialColor",
-        "strapMaterial",
-        "caseSize",
-        "movementType",
-        "waterResistance",
-        "fragranceFamily",
-        "fragranceType",
-        "volume",
-        "baseCurve",
-        "diameter",
-        "waterContent",
-        "replacementSchedule",
-        "packSize",
-    ]
-
-    for column in attribute_columns:
-        if column not in df.columns:
-            df[column] = ""
-        df[column] = df[column].fillna("").astype(str)
-
-    df["attr_str"] = (
-        df[attribute_columns].apply(
-            lambda row: " ".join(value for value in row if value),
-            axis=1,
-        )
-    )
-
-    return df
