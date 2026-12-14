@@ -1,5 +1,6 @@
 // src/api/productClient.js
 import { cachedFetch, CacheConfig } from './cachedClient.js';
+import api from './axiosInstance.js';
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api/v1";
 
@@ -143,55 +144,24 @@ export async function removeFromWishlist(productId) {
 
 // No cache for return submissions (mutation)
 export async function submitReturnRequest(payload) {
-  console.log('Submitting return request:', payload)
-  
-  try {
-    const data = await cachedFetch('/returns', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    }, CacheConfig.NO_CACHE);
-    
-    console.log('Return request success:', data)
-    return data
-  } catch (error) {
-    console.error('Return request error:', error)
-    throw error
-  }
+  return cachedFetch('/returns', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  }, CacheConfig.NO_CACHE);
 }
 
 // No cache for file uploads (always fresh)
 export async function uploadReturnImages(files) {
-  if (!files || files.length === 0) {
-    return []
-  }
-  
-  const formData = new FormData()
-  Array.from(files).forEach((file, index) => {
-    console.log(`Uploading file ${index}:`, file.name, file.type, file.size)
-    formData.append('images', file)
-  })
+  if (!files || files.length === 0) return [];
 
-  // Use regular fetch for FormData uploads
-  try {
-    const res = await fetch(`${API_URL}/returns/upload-images`, {
-      method: 'POST',
-      credentials: 'include',
-      body: formData,
-    })
-    
-    if (!res.ok) {
-      const errorData = await res.json().catch(() => ({}))
-      throw new Error(errorData.message || `Upload failed: ${res.status} ${res.statusText}`)
-    }
-    
-    const data = await res.json()
-    console.log('Upload response:', data)
-    return data.images
-  } catch (error) {
-    console.error('Image upload error:', error)
-    throw error
-  }
+  const formData = new FormData();
+  Array.from(files).forEach((file) => formData.append("images", file));
+
+  const { data } = await api.post("/returns/upload-images", formData, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
+  return data.images;
 }
 
 // Short cache for user returns
@@ -210,14 +180,10 @@ export async function cancelReturn(returnId) {
 
 // No cache for invoice downloads (always fresh)
 export async function downloadInvoice(orderId) {
-  const res = await fetch(`${API_URL}/invoice/order/${orderId}/invoice`, {
-    credentials: 'include',
-  })
-  if (!res.ok) {
-    const data = await res.json().catch(() => ({}))
-    throw new Error(data.message || 'Failed to download invoice')
-  }
-  return res.blob()
+  const response = await api.get(`/invoice/order/${orderId}/invoice`, {
+    responseType: "blob",
+  });
+  return response.data;
 }
 
 // Medium cache for public coupons (change occasionally)

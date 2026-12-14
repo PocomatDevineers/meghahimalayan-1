@@ -11,6 +11,10 @@ import rateLimit from "express-rate-limit";
 import connectDB from "./config/db.js";
 import HandleError from "./utils/handleError.js";
 import errorMiddleware from "./middleware/error.js";
+import {
+  ensureCsrfCookieMiddleware,
+  csrfProtection,
+} from "./middleware/csrf.js";
 import { initSocket } from "./socket/socket.js";
 import { startNewArrivalsJob } from "./cron/newArrivalsJob.js";
 
@@ -24,6 +28,7 @@ import couponRoutes       from "./routes/couponRoutes.js";
 import contactRoutes      from "./routes/contactRoutes.js";
 import analyticsRoutes    from "./routes/analyticsRoutes.js";
 import socialAuthRoutes   from "./routes/socialAuthRoutes.js";
+import authRoutes         from "./routes/authRoutes.js";
 import returnRoutes       from "./routes/returnRoutes.js";
 import rewardRoutes from "./routes/rewards.routes.js"
 import paymentRoutes from "./routes/paymentRoutes.js"
@@ -38,7 +43,7 @@ import { performanceLogger, memoryMonitor } from "./middleware/performance.js";
 // ENV VALIDATION
 // Fail fast if critical variables are missing.
 // ─────────────────────────────────────────────────────────────────────────────
-const required = ["MONGODB_URI", "JWT_SECRET_KEY", "JWT_EXPIRE", "COOKIE_EXPIRE"];
+const required = ["MONGODB_URI", "ACCESS_TOKEN_SECRET", "REFRESH_TOKEN_SECRET"];
 required.forEach((key) => {
   if (!process.env[key]) {
     console.error(`FATAL: Missing required environment variable: ${key}`);
@@ -71,7 +76,7 @@ app.use(compression({
     // Use compression filter function
     return compression.filter(req, res)
   },
-  level: 6, // Good balance between compression ratio and CPU usage
+  level: 6, // Go od balance between compression ratio and CPU usage
   threshold: 1024, // Only compress responses larger than 1KB
 }));
 
@@ -79,12 +84,27 @@ app.use(compression({
 app.set('etag', 'strong'); // Generate strong ETags
 
 // ── CORS ──────────────────────────────────────────────────────────────────────
+// Comma-separated allowlist of trusted frontends. Never use "*" with cookies.
+const allowedOrigins = (process.env.FRONTEND_URL || "http://localhost:5173")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
 app.use(
   cors({
-    origin:      process.env.FRONTEND_URL || "http://localhost:5173",
+    origin(origin, callback) {
+      // Non-browser clients (curl, server-to-server) send no Origin header.
+      if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+      return callback(null, false); // no ACAO header → browser blocks it
+    },
     credentials: true,   // required for httpOnly cookie auth
     methods:     ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization","Idempotency-Key"],
+    allowedHeaders: [
+      "Content-Type",
+      "Authorization",
+      "Idempotency-Key",
+      "X-CSRF-Token",
+    ],
   })
 );
 
@@ -95,6 +115,12 @@ app.use(express.urlencoded({ extended: true, limit: "40mb" }));
 
 // ── Cookie parser ─────────────────────────────────────────────────────────────
 app.use(cookieParser());
+
+// ── CSRF protection ───────────────────────────────────────────────────────────
+// Issue the double-submit cookie, then verify it on every state-changing
+// request that carries an auth cookie.
+app.use(ensureCsrfCookieMiddleware);
+app.use(csrfProtection);
 
 // ── Performance monitoring ───────────────────────────────────────────────────
 app.use(performanceLogger);
@@ -157,6 +183,19 @@ const apiLimiter = rateLimit({
 app.use("/api/v1/register",        authLimiter);
 app.use("/api/v1/login",           authLimiter);
 app.use("/api/v1/password/forgot", authLimiter);
+// Refresh endpoint gets its own tight limiter — 10 rotations per 15 min is
+// generous for normal use; anything more is likely abuse or a runaway loop.
+const refreshLimiter = rateLimit({
+  windowMs:        15 * 60 * 1000,
+  max:             10,
+  standardHeaders: true,
+  legacyHeaders:   false,
+  message: {
+    success: false,
+    message: "Too many token refresh attempts. Please log in again.",
+  },
+});
+app.use("/api/v1/auth/refresh",    refreshLimiter);
 app.use("/api/",                   apiLimiter);
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -174,6 +213,7 @@ app.get("/", (req, res) => {
 // API ROUTES  — all prefixed with /api/v1
 // ─────────────────────────────────────────────────────────────────────────────
 app.use("/api/v1", userRoutes);
+app.use("/api/v1", authRoutes);
 app.use("/api/v1", productRoutes);
 app.use("/api/v1", orderRoutes);
 app.use("/api/v1/invoice", invoiceRoutes);

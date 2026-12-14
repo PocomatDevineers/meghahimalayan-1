@@ -1,9 +1,14 @@
 import crypto from "crypto";
 import User from "../models/userModel.js";
 import Product from "../models/productModel.js";
+import RefreshSession from "../models/refreshSessionModel.js";
 import HandleError from "../utils/handleError.js";
 import handleAsyncError from "../middleware/handleAsyncError.js";
-import { sendToken } from "../utils/jwtToken.js";
+import {
+  sendTokens,
+  clearAuthCookies,
+  getSessionIdFromAccessToken,
+} from "../utils/jwtToken.js";
 import cloudinary from "../config/cloudinary.js";
 
 import {
@@ -53,7 +58,7 @@ export const registerUser = handleAsyncError(async (req, res, next) => {
     },
   });
 
-  sendToken(user, 201, res);
+  await sendTokens(user, 201, res, req);
 });
 
 //Login
@@ -84,19 +89,34 @@ export const loginUser = handleAsyncError(async (req, res, next) => {
     return next(new HandleError("This account has been deactivated. Please contact support.", 403));
   }
 
-  sendToken(user, 200, res);
+  await sendTokens(user, 200, res, req);
 });
 
 //Logout
 // POST /api/v1/logout
-export const logout = handleAsyncError(async (req, res, next) => {
-  res.cookie("token", "", {
-    expires: new Date(0),
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-  });
+export const logout = handleAsyncError(async (req, res) => {
+  // The refresh cookie is scoped to /api/v1/auth, so it is NOT sent to this
+  // /logout route. Revoke by the `sid` claim in the access token instead —
+  // that cookie has path "/" and is always present. Keep the hash-based
+  // revocation as well for callers that do send the refresh cookie.
+  const sid = getSessionIdFromAccessToken(req.cookies?.accessToken);
+  if (sid && /^[a-f\d]{24}$/i.test(sid)) {
+    await RefreshSession.findOneAndUpdate(
+      { _id: sid, isRevoked: false },
+      { isRevoked: true }
+    );
+  }
 
+  const rawRefresh = req.cookies?.refreshToken;
+  if (rawRefresh) {
+    const hash = RefreshSession.hashToken(rawRefresh);
+    await RefreshSession.findOneAndUpdate(
+      { tokenHash: hash, isRevoked: false },
+      { isRevoked: true }
+    );
+  }
+
+  clearAuthCookies(res);
   res.status(200).json({ success: true, message: "Logged out successfully" });
 });
 
@@ -239,7 +259,15 @@ export const resetPassword = handleAsyncError(async (req, res, next) => {
   user.resetPasswordExpire = null;
   await user.save();
 
-  sendToken(user, 200, res);
+  // Revoke all existing refresh sessions — fresh login required on all devices.
+  // Do NOT issue new tokens here; the user must authenticate again.
+  await RefreshSession.revokeAllForUser(user._id);
+
+  clearAuthCookies(res);
+  res.status(200).json({
+    success: true,
+    message: "Password has been reset. Please log in again.",
+  });
 });
 
 
@@ -283,7 +311,15 @@ export const updatePassword = handleAsyncError(async (req, res, next) => {
   user.password = newPassword;
   await user.save();
 
-  sendToken(user, 200, res);
+  // Revoke all existing refresh sessions — fresh login required on all devices.
+  // Do NOT issue new tokens here; the user must authenticate again.
+  await RefreshSession.revokeAllForUser(user._id);
+
+  clearAuthCookies(res);
+  res.status(200).json({
+    success: true,
+    message: "Password updated. Please log in again.",
+  });
 });
 
 //Update Profile

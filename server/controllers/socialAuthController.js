@@ -3,7 +3,7 @@ import { OAuth2Client } from "google-auth-library";
 import User from "../models/userModel.js";
 import HandleError from "../utils/handleError.js";
 import handleAsyncError from "../middleware/handleAsyncError.js";
-import { sendToken } from "../utils/jwtToken.js";
+import { sendTokens } from "../utils/jwtToken.js";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // GOOGLE LOGIN
@@ -112,6 +112,6 @@ export const googleLogin = handleAsyncError(async (req, res, next) => {
     return next(new HandleError("This account is inactive", 401));
   }
 
-  // Issue JWT cookie — same flow as regular login
-  sendToken(user, 200, res);
+  // Issue access + refresh token cookies — same flow as regular login
+  await sendTokens(user, 200, res, req);
 });
