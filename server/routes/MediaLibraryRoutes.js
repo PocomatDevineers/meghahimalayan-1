@@ -7,7 +7,7 @@ import {
   uploadAssets,
   deleteAsset,
   moveAsset,
-} from "../controllers/mediaLibraryController.js";
+} from "../controllers/MediaLibraryController.js";
 
 // NOTE: import these from wherever your existing admin product/order routes
 // get their auth middleware — the names below are a guess based on common
