@@ -76,6 +76,15 @@ function BusinessSettingsModal({ isOpen, onClose, onSuccess }) {
 
   if (!isOpen) return null
 
+  // Determine optimal max-width based on viewport for touch-friendly modals
+  const getMaxWidth = () => {
+    if (window.innerWidth < 375) return '90%'  // mobile narrow
+    if (window.innerWidth < 640) return '440px'  // mobile narrow
+    return '600px'  // desktop/tablet
+  }
+
+  const maxWidth = getMaxWidth()
+
   return (
     <div style={{
       position: 'fixed',
@@ -93,9 +102,9 @@ function BusinessSettingsModal({ isOpen, onClose, onSuccess }) {
       <div style={{
         backgroundColor: 'var(--color-white)',
         borderRadius: '16px',
-        padding: '32px',
+        padding: '24px',
         width: '100%',
-        maxWidth: '600px',
+        maxWidth: maxWidth,
         maxHeight: '90vh',
         overflow: 'auto',
         position: 'relative',

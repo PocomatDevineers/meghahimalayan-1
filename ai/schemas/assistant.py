@@ -1,10 +1,10 @@
 # schemas/assistant.py
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, model_validator, validator
 
 
 class AssistantRequest(BaseModel):
-    query: str | None = Field(None, description="Customer's natural language request")
-    message: str | None = Field(None, description="Alternative field for customer message")
+    query: str | None = Field(None, description="Customer's natural language request", max_length=2000)
+    message: str | None = Field(None, description="Alternative field for customer message", max_length=2000)
 
     @model_validator(mode="after")
     def check_query_or_message(self):
@@ -14,6 +14,14 @@ class AssistantRequest(BaseModel):
         if not self.query and self.message:
             self.query = self.message
         return self
+
+    @validator("query", "message", pre=True)
+    def sanitize_input(cls, v):
+        if v is None:
+            return v
+        import re
+        # Basic sanitization: strip potentially dangerous characters
+        return re.sub(r"[<>'\"&]", "", v)
 
 
 class AssistantProduct(BaseModel):

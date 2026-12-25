@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import ChatMessage from './ChatMessage'
-import AssistantProductResult from './AssistantProductResult'
+import ProductResultCard from './ProductResultCard'
 import { chatWithAssistant, AiApiError } from '../../api/aiClient'
 import avatarMark from '../../assets/avatar-mark.png'
 import { useStoreLocator } from '../../hooks/useStoreLocator'
@@ -183,7 +183,7 @@ function AssistantChat({ onClose }) {
                 }}
               >
                 {m.products.map((p) => (
-                  <AssistantProductResult key={p.id} product={p} />
+                  <ProductResultCard key={p.id} product={p} />
                 ))}
               </div>
             )}

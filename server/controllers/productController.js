@@ -158,38 +158,57 @@ export const getSingleProduct = handleAsyncError(async (req, res, next) => {
 export const getFilterOptions = handleAsyncError(async (req, res, next) => {
   const categoryFilter = req.query.category ? { category: req.query.category } : {};
 
-  //promise allow multiple independent database queries to run together in parallel
-  const [categories, brands, subcategories, genders] = await Promise.all([
-    Product.distinct("category"),
-    Product.distinct("brand", categoryFilter),
-    Product.distinct("subcategory", categoryFilter),
-    Product.distinct("gender", categoryFilter),
-  ]);
-
-  //aggregation helps to find lowest price and highest price from db
-  const priceAgg = await Product.aggregate([
+  // A3-03: single $facet aggregation replaces 6 round-trips (4 distinct +
+  // price range + category counts). Global category list is always returned
+  // so the tab list never shrinks when filtered into one category.
+  const [facet] = await Product.aggregate([
     {
-      $group: {
-        _id: null,
-        min: { $min: "$price" },
-        max: { $max: "$price" },
+      $facet: {
+        categories: [{ $group: { _id: "$category" } }, { $sort: { _id: 1 } }],
+        brands: [
+          { $match: categoryFilter },
+          { $group: { _id: "$brand" } },
+          { $sort: { _id: 1 } },
+        ],
+        subcategories: [
+          { $match: categoryFilter },
+          { $group: { _id: "$subcategory" } },
+          { $sort: { _id: 1 } },
+        ],
+        genders: [
+          { $match: categoryFilter },
+          { $group: { _id: "$gender" } },
+          { $sort: { _id: 1 } },
+        ],
+        priceRange: [
+          {
+            $group: {
+              _id: null,
+              min: { $min: "$price" },
+              max: { $max: "$price" },
+            },
+          },
+        ],
+        categoryCounts: [{ $group: { _id: "$category", count: { $sum: 1 } } }],
       },
     },
   ]);
 
-  const priceRange = priceAgg[0]
-    ? { min: priceAgg[0].min, max: priceAgg[0].max }
+  const categories = (facet.categories || [])
+    .map((c) => c._id)
+    .filter(Boolean);
+  const brands = (facet.brands || []).map((c) => c._id).filter(Boolean);
+  const subcategories = (facet.subcategories || [])
+    .map((c) => c._id)
+    .filter(Boolean);
+  const genders = (facet.genders || []).map((c) => c._id).filter(Boolean);
+  const priceRange = facet.priceRange && facet.priceRange[0]
+    ? { min: facet.priceRange[0].min, max: facet.priceRange[0].max }
     : { min: 0, max: 0 };
-
-    //NEW: count products per category
-    const categoryCountsAgg = await Product.aggregate([
-      { $group: {_id: "$category", count: {$sum: 1}}},
-    ])
-
-    const categoryCounts = categoryCountsAgg.reduce((acc, c) =>{
-      acc[c._id] = c.count
-      return acc
-    }, {})
+  const categoryCounts = (facet.categoryCounts || []).reduce((acc, c) => {
+    acc[c._id] = c.count;
+    return acc;
+  }, {});
 
   res.status(200).json({
     success: true,
@@ -365,7 +384,8 @@ export const getAdminProducts = handleAsyncError(
       filter.category = { $regex: `^${escapedCat}$`, $options: "i" };
     }
     if (req.query.keyword) {
-      const regex = { $regex: req.query.keyword, $options: "i" };
+      const escapedKw = req.query.keyword.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const regex = { $regex: escapedKw, $options: "i" };
       filter.$or = [{ name: regex }, { brand: regex }];
     }
 

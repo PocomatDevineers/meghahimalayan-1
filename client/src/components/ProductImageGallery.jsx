@@ -52,11 +52,14 @@ function ProductImageGallery({ images = [], productName = 'Product', badges = nu
             <img
               src={currentImage.url}
               alt={`${productName} - Image ${selectedImage + 1}`}
-              style={{ 
-                width: '100%', 
-                height: '100%', 
-                objectFit: 'cover', 
-                display: 'block' 
+              loading="lazy"
+              width="100%"
+              height="480px"
+              style={{
+                width: '100%',
+                height: '100%',
+                objectFit: 'cover',
+                display: 'block'
               }}
             />
             
@@ -210,11 +213,14 @@ function ProductImageGallery({ images = [], productName = 'Product', badges = nu
               <img
                 src={img.url}
                 alt={`${productName} - Thumbnail ${i + 1}`}
-                style={{ 
-                  width: '100%', 
-                  height: '100%', 
-                  objectFit: 'cover', 
-                  display: 'block' 
+                loading="lazy"
+                width="72px"
+                height="72px"
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                  display: 'block'
                 }}
               />
             </button>

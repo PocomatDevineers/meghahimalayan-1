@@ -9,6 +9,11 @@ import {
   clearAuthCookies,
   getSessionIdFromAccessToken,
 } from "../utils/jwtToken.js";
+import {
+  perIdentifierAuthLimiter,
+  recordAuthFailure,
+  clearAuthAttempts,
+} from "../middleware/userAuth.js";
 import cloudinary from "../config/cloudinary.js";
 
 import {
@@ -71,24 +76,32 @@ export const loginUser = handleAsyncError(async (req, res, next) => {
   }
 
   // Support login with email OR phone number
+  const identifier = String(email || "").trim().toLowerCase();
   const user = await User.findOne({
     $or: [{ email }, { phone: email }],
     isDeleted: { $ne: true },
   }).select("+password");
 
   if (!user) {
+    recordAuthFailure(identifier);
     return next(new HandleError("Invalid credentials", 401));
   }
 
   const isMatch = await user.verifyPassword(password);
   if (!isMatch) {
+    recordAuthFailure(identifier);
     return next(new HandleError("Invalid credentials", 401));
   }
 
   if (!user.isActive) {
-    return next(new HandleError("This account has been deactivated. Please contact support.", 403));
+    // Account deactivation is not disclosed to the client — identical 401 as
+    // wrong credentials prevents account-status enumeration (A1-02).
+    console.warn(`[auth] login attempt on deactivated account: ${email}`);
+    recordAuthFailure(identifier);
+    return next(new HandleError("Invalid credentials", 401));
   }
 
+  clearAuthAttempts(identifier);
   await sendTokens(user, 200, res, req);
 });
 
@@ -138,6 +151,8 @@ export const forgotPassword = handleAsyncError(
 
     const normalizedEmail =
       String(email).trim().toLowerCase();
+
+    recordAuthFailure(normalizedEmail);
 
     const user = await User.findOne({
       email: normalizedEmail,
@@ -263,6 +278,7 @@ export const resetPassword = handleAsyncError(async (req, res, next) => {
   // Do NOT issue new tokens here; the user must authenticate again.
   await RefreshSession.revokeAllForUser(user._id);
 
+  clearAuthAttempts(user.email);
   clearAuthCookies(res);
   res.status(200).json({
     success: true,
@@ -274,7 +290,8 @@ export const resetPassword = handleAsyncError(async (req, res, next) => {
 // GET CURRENT USER
 // GET /api/v1/me
 export const getUserDetails = handleAsyncError(async (req, res, next) => {
-  const user = await User.findById(req.user.id);
+  const user = await User.findById(req.user.id)
+    .select("-password -googleId -resetPasswordToken -resetPasswordExpire -__v");
 
   if (!user) {
     return next(new HandleError("User not found", 404));
@@ -565,33 +582,43 @@ export const getUsersList = handleAsyncError(async (req, res, next) => {
   // Soft-deleted users are never shown in the admin user list
   const baseFilter = { isDeleted: { $ne: true } };
 
-  // Pagination: pass ?page=&limit= to get a page. Without them the call
-  // keeps the original "return all users" behavior.
+  // Pagination: pass ?limit= (and optional ?cursor=) for cursor-based
+  // pagination (A3-02). Without ?limit the call keeps the original
+  // "return all users" behavior for backward compat.
   const resultsPerPage = Math.min(Number(req.query.limit) || 0, 100);
 
   if (resultsPerPage > 0) {
     const userCount = await User.countDocuments(baseFilter);
-    const totalPages = Math.ceil(userCount / resultsPerPage) || 1;
-    const currentPage = Math.max(1, Number(req.query.page) || 1);
 
-    if (currentPage > totalPages && userCount > 0) {
-      return next(
-        new HandleError(`Page ${currentPage} does not exist`, 404)
-      );
+    // Cursor-based: ?cursor=<last _id> returns the next page. Falls back to
+    // page-number offset when ?page= is supplied (legacy callers).
+    const cursor = req.query.cursor;
+    const pageNum = Math.max(1, Number(req.query.page) || 0);
+
+    const filter = { ...baseFilter };
+    let skip = 0;
+    if (cursor && /^[0-9a-fA-F]{24}$/.test(cursor)) {
+      filter._id = { $lt: cursor };
+    } else if (pageNum > 0) {
+      skip = (pageNum - 1) * resultsPerPage;
     }
 
-    const users = await User.find(baseFilter)
-      .sort("-createdAt")
-      .skip((currentPage - 1) * resultsPerPage)
-      .limit(resultsPerPage);
+    const users = await User.find(filter)
+      .sort({ createdAt: -1, _id: -1 })
+      .skip(skip)
+      .limit(resultsPerPage + 1);
+
+    const hasMore = users.length > resultsPerPage;
+    const page = users.slice(0, resultsPerPage);
+    const nextCursor = hasMore ? page[page.length - 1]._id.toString() : null;
 
     res.status(200).json({
       success: true,
       userCount,
       resultsPerPage,
-      totalPages,
-      currentPage,
-      users,
+      hasMore,
+      nextCursor,
+      users: page,
     });
     return;
   }

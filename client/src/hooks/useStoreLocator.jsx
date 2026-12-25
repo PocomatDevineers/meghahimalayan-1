@@ -15,6 +15,13 @@ const SIZES = {
   maximized: { maxWidth: '92vw', mapHeight: 560 },
 }
 
+// Responsive max-width based on viewport (touch-friendly modals)
+const getMaxWidth = () => {
+  if (window.innerWidth < 375) return '90%'  // mobile very narrow
+  if (window.innerWidth < 640) return '600px'  // mobile narrow
+  return '92vw'  // desktop/tablet
+}
+
 function ControlBtn({ onClick, label, bold, children }) {
   const [hovered, setHovered] = useState(false)
   return (
@@ -98,6 +105,7 @@ export function useStoreLocator() {
 
     const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${storeQuery}`
     const size = SIZES[mode]
+    const maxWidth = getMaxWidth()
 
     return (
       <div
@@ -116,7 +124,7 @@ export function useStoreLocator() {
         <div
           style={{
             width: '100%',
-            maxWidth: size.maxWidth,
+            maxWidth: maxWidth,
             backgroundColor: '#ffffff',
             borderRadius: '12px',
             overflow: 'hidden',

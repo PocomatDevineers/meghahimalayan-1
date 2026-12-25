@@ -109,9 +109,10 @@ app.use(
 );
 
 // ── Body parsers ──────────────────────────────────────────────────────────────
-// 10 MB limit to accommodate base64-encoded image uploads sent in JSON bodies.
-app.use(express.json({ limit: "60mb" }));
-app.use(express.urlencoded({ extended: true, limit: "40mb" }));
+// 1 MB JSON body limit; file uploads go through multer separately (avatar
+// base64 payloads are capped in updateProfile). Prevents large-payload DoS.
+app.use(express.json({ limit: "1mb" }));
+app.use(express.urlencoded({ extended: true, limit: "1mb" }));
 
 // ── Cookie parser ─────────────────────────────────────────────────────────────
 app.use(cookieParser());
@@ -157,16 +158,50 @@ app.use((req, res, next) => {
 
 // ── Rate limiting ─────────────────────────────────────────────────────────────
 // Applied only to auth endpoints to prevent brute-force and credential stuffing.
-const authLimiter = rateLimit({
-  windowMs:         15 * 60 * 1000,  // 15 minutes
-  max:              20,               // max 20 attempts per window per IP
-  standardHeaders:  true,
-  legacyHeaders:    false,
-  message: {
-    success: false,
-    message: "Too many requests from this IP. Please try again after 15 minutes.",
-  },
-});
+// Per-email in-process store: tracks failed attempts keyed by email, with
+// exponential backoff and a generic (non-revealing) 401 response.
+const emailFailed = new Map(); // email -> { failures: number, lastMs: number }
+
+function isEmailRateLimited(email) {
+  const entry = emailFailed.get(email);
+  if (!entry) return false;
+  const { failures, lastMs } = entry;
+  const window = 15 * 60 * 1000;
+  // Exponential backoff: after 5 failures in window, throttle
+  if (failures >= 5 && Date.now() - lastMs < window) {
+    return true;
+  }
+  // Reset after window expires
+  if (Date.now() - lastMs > window) {
+    emailFailed.delete(email);
+    return false;
+  }
+  return false;
+}
+
+function recordEmailFailure(email) {
+  const entry = emailFailed.get(email) || { failures: 0, lastMs: 0 };
+  entry.failures += 1;
+  entry.lastMs = Date.now();
+  emailFailed.set(email, entry);
+}
+
+function clearEmailFailure(email) {
+  emailFailed.delete(email);
+}
+
+// Per-email rate-limiting middleware
+function emailLimiter(req, res, next) {
+  const email = req.body?.email?.toString().trim() || '';
+  if (!email) return next(); // no email in body → skip
+  if (isEmailRateLimited(email)) {
+    return res.status(401).json({
+      success: false,
+      message: "Invalid credentials.",
+    });
+  }
+  next();
+}
 
 // General API limiter — loose ceiling to catch runaway clients
 const apiLimiter = rateLimit({
@@ -180,9 +215,21 @@ const apiLimiter = rateLimit({
   },
 });
 
-app.use("/api/v1/register",        authLimiter);
-app.use("/api/v1/login",           authLimiter);
-app.use("/api/v1/password/forgot", authLimiter);
+// Auth limiter — 20 attempts per 15 min per IP (brute-force protection)
+const authLimiter = rateLimit({
+  windowMs:        15 * 60 * 1000,
+  max:             20,
+  standardHeaders: true,
+  legacyHeaders:   false,
+  message: {
+    success: false,
+    message: "Too many authentication attempts. Please try again later.",
+  },
+});
+
+app.use("/api/v1/register",        authLimiter, emailLimiter);
+app.use("/api/v1/login",           authLimiter, emailLimiter);
+app.use("/api/v1/password/forgot", authLimiter, emailLimiter);
 // Refresh endpoint gets its own tight limiter — 10 rotations per 15 min is
 // generous for normal use; anything more is likely abuse or a runaway loop.
 const refreshLimiter = rateLimit({

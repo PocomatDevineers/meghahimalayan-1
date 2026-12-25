@@ -13,7 +13,7 @@ const errorMiddleware = (err, req, res, next) => {
 
   // Handles invalid MongoDB ID
   if (err.name === "CastError") {
-    const message = `Resource not found. Invalid ${err.path}: ${err.value}`;
+    const message = `Resource not found. Invalid ${err.path}.`;
     err = new HandleError(message, 404);
   }
 

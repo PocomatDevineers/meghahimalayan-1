@@ -44,6 +44,15 @@ function ProfileEditModal({ isOpen, onClose, onSuccess }) {
 
   if (!isOpen) return null
 
+  // Determine optimal max-width based on viewport for touch-friendly modals
+  const getMaxWidth = () => {
+    if (window.innerWidth < 375) return '90%'  // mobile very narrow
+    if (window.innerWidth < 640) return '400px'  // mobile narrow
+    return '480px'  // desktop/tablet
+  }
+
+  const maxWidth = getMaxWidth()
+
   return (
     <div style={{
       position: 'fixed',
@@ -61,9 +70,9 @@ function ProfileEditModal({ isOpen, onClose, onSuccess }) {
       <div style={{
         backgroundColor: 'var(--color-white)',
         borderRadius: '16px',
-        padding: '32px',
+        padding: '24px',
         width: '100%',
-        maxWidth: '480px',
+        maxWidth: maxWidth,
         maxHeight: '90vh',
         overflow: 'auto',
         position: 'relative',

@@ -82,9 +82,22 @@ def _review_to_dict(review: dict, product_id: str) -> dict:
     }
 
 
-def get_all_products() -> list[dict]:
-    products = products_collection.find({})
-    return [_product_to_dict(product) for product in products]
+def get_all_products(
+    limit: Optional[int] = None,
+    skip: int = 0,
+) -> list[dict]:
+    """
+    List products.
+
+    Defaults to the full collection (used by index builders / recommendation
+    engines that need the whole corpus). Pass ``limit`` + ``skip`` for
+    paginated reads; the page size is capped at 1000 so a caller can never
+    pull the whole collection by accident.
+    """
+    cursor = products_collection.find({})
+    if limit is not None:
+        cursor = cursor.skip(max(skip, 0)).limit(min(int(limit), 1000))
+    return [_product_to_dict(product) for product in cursor]
 
 
 def get_product(product_id: str) -> Optional[dict]:
@@ -96,9 +109,22 @@ def get_product(product_id: str) -> Optional[dict]:
     return _product_to_dict(product)
 
 
-def get_products_by_category(category: str) -> list[dict]:
-    products = products_collection.find({"category": category})
-    return [_product_to_dict(product) for product in products]
+def get_products_by_category(
+    category: str,
+    limit: Optional[int] = None,
+    skip: int = 0,
+) -> list[dict]:
+    """
+    Products in one category.
+
+    Unbounded by default (callers that need the whole category, e.g. the
+    autocomplete/autocomplete-adjacent pages, are rare); pass ``limit`` +
+    ``skip`` for paginated reads. Page size capped at 1000.
+    """
+    cursor = products_collection.find({"category": category})
+    if limit is not None:
+        cursor = cursor.skip(max(skip, 0)).limit(min(int(limit), 1000))
+    return [_product_to_dict(product) for product in cursor]
 
 
 def get_products_by_ids(product_ids: list[str]) -> list[dict]:
@@ -121,15 +147,34 @@ def get_reviews_for_product(product_id: str) -> list[dict]:
     return [_review_to_dict(review, product_id) for review in reviews]
 
 
-def get_all_reviews() -> list[dict]:
+def get_all_reviews(
+    limit: Optional[int] = None,
+    skip: int = 0,
+) -> list[dict]:
+    """
+    Flatten every embedded review into a single list.
+
+    ``limit``/``skip`` paginate the *result* (each product contributes as
+    many reviews as it has), so callers only gather a bounded slice instead
+    of loading every product + every review into memory. Omit ``limit`` for
+    the legacy full-corpus behaviour used by the recommendation engine's
+    offline model build.
+
+    The returned order is deterministic: products in natural collection
+    order, reviews in stored order.
+    """
     products = products_collection.find({}, {"_id": 1, "reviews": 1})
-    all_reviews = []
+    all_reviews: list[dict] = []
+    stop_at = None if limit is None else max(skip, 0) + limit
     for product in products:
+        if stop_at is not None and len(all_reviews) >= stop_at:
+            break
         product_id = _stringify_id(product.get("_id"))
-        reviews = product.get("reviews", []) or []
-        for review in reviews:
+        for review in product.get("reviews", []) or []:
+            if stop_at is not None and len(all_reviews) >= stop_at:
+                break
             all_reviews.append(_review_to_dict(review, product_id))
-    return all_reviews
+    return all_reviews[skip:] if limit is not None else all_reviews
 
 
 def filter_products(

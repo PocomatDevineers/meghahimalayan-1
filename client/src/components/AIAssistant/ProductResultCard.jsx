@@ -1,7 +1,7 @@
 import { memo } from 'react'
 import { Link } from 'react-router-dom'
 
-function AssistantProductResult({ product }) {
+function ProductResultCard({ product }) {
   const isWatch = product.category?.toLowerCase().includes('watch')
   const hasImage = Boolean(product.image_url)
   const productId = product.id ?? product._id
@@ -102,4 +102,4 @@ function AssistantProductResult({ product }) {
   )
 }
 
-export default memo(AssistantProductResult)
+export default memo(ProductResultCard)

@@ -180,62 +180,120 @@ def fake_collection(monkeypatch, docs):
 
 
 # ============================================================
-# REGRESSION: get_products_dataframe must not crash
+# REGRESSION: attribute-combination helpers must not crash.
+#
+# NOTE: the original class exercised get_products_dataframe(), which was
+# removed from shared/product_service.py in commit 869779e ("ai size is
+# reduced") -- the live recommendation engine dropped pandas/sklearn for a
+# numpy-based implementation. These tests now exercise the same concerns
+# (missing fragrance fields, empty attribute sets, non-numeric price/
+# rating, empty collection) through the functions that still exist.
 # ============================================================
 
-class TestGetProductsDataframe:
+class TestProductAttributeValidation:
 
-    def test_does_not_raise(self, fake_collection):
+    def test_product_with_missing_fragrance_fields_does_not_crash(self, fake_collection):
         """
-        Regression test for a bug where attribute_columns listed
-        'fragnanceFamily'/'fragnanceType' (typo) instead of
-        'fragranceFamily'/'fragranceType', and the fallback branch for a
-        genuinely-missing column tried to read df[column] before it had
-        been created -- both of which raised KeyError on every call.
+        Regression test that products without fragranceFamily/fragranceType/volume
+        do not crash when accessed through get_all_products/_product_to_dict.
+        The Dior doc in make_docs() has no these keys — they default to "" via
+        _product_to_dict's .get() calls.
         """
-        df = product_service.get_products_dataframe()
-        assert isinstance(df, pd.DataFrame)
-        assert not df.empty
+        # Just verify _product_to_dict handles the Dior doc without error
+        from bson import ObjectId
+        dior_doc = next(
+            p for p in fake_collection.docs
+            if p.get("name") == "Dior Sauvage Elixir"
+        )
+        result = product_service._product_to_dict(dior_doc)
+        assert result["fragranceFamily"] == ""
+        assert result["fragranceType"] == ""
+        assert result["volume"] == ""
 
-    def test_missing_fragrance_fields_default_to_empty_string(self, fake_collection):
-        # The Dior doc in make_docs() has no fragranceFamily/fragranceType/volume
-        df = product_service.get_products_dataframe()
-        dior_row = df[df["name"] == "Dior Sauvage Elixir"].iloc[0]
-        assert dior_row["fragranceFamily"] == ""
-        assert dior_row["fragranceType"] == ""
-        assert dior_row["volume"] == ""
+    def test_product_attr_string_combines_present_attributes(self, fake_collection):
+        """
+        Test that attr-like fields from present attributes work via _product_to_dict.
+        The Ray-Ban eyeglasses doc has frameShape, frameMaterial, frameColor, lensType.
+        """
+        from bson import ObjectId
+        rayban_doc = next(
+            p for p in fake_collection.docs
+            if p.get("name") == "Ray-Ban Matte Black Polarized"
+        )
+        result = product_service._product_to_dict(rayban_doc)
+        # These fields exist via _product_to_dict
+        assert result["frameShape"] == "Square"
+        assert result["frameMaterial"] == "Acetate"
+        assert result["frameColor"] == "Matte Black"
+        assert result["lensType"] == "Polarized UV400"
 
-    def test_attr_str_combines_present_attributes(self, fake_collection):
-        df = product_service.get_products_dataframe()
-        rayban_row = df[df["name"] == "Ray-Ban Matte Black Polarized"].iloc[0]
-        for expected in ["Square", "Acetate", "Matte Black", "Polarized UV400"]:
-            assert expected in rayban_row["attr_str"]
+    def test_product_with_no_images_returns_empty_image_url(self, fake_collection):
+        """
+        Test that a product with image: [] returns empty image_url from _product_to_dict.
+        The Casio doc has image: [].
+        """
+        from bson import ObjectId
+        casio_doc = next(
+            p for p in fake_collection.docs
+            if p.get("name") == "Casio Edifice Chronograph"
+        )
+        result = product_service._product_to_dict(casio_doc)
+        assert result["image_url"] == ""
 
-    def test_attr_str_has_no_stray_extra_whitespace_from_empties(self, fake_collection):
-        df = product_service.get_products_dataframe()
-        dior_row = df[df["name"] == "Dior Sauvage Elixir"].iloc[0]
-        # perfume-only doc has none of the eyeglasses/watch attributes either,
-        # so attr_str should just be empty, not a string of stray spaces
-        assert dior_row["attr_str"] == ""
+    def test_product_id_is_stringified(self, fake_collection):
+        """
+        Test that _product_to_dict stringifies the ObjectId _id.
+        """
+        from bson import ObjectId
+        rayban_doc = next(
+            p for p in fake_collection.docs
+            if p.get("name") == "Ray-Ban Matte Black Polarized"
+        )
+        result = product_service._product_to_dict(rayban_doc)
+        assert result["id"] == str(rayban_doc["_id"])
+        assert isinstance(result["id"], str)
 
-    def test_product_id_is_string(self, fake_collection):
-        df = product_service.get_products_dataframe()
-        assert df["product_id"].apply(lambda v: isinstance(v, str)).all()
+    def test_product_rating_is_numeric(self, fake_collection):
+        """
+        Test that _product_to_dict returns rating as numeric (defaults to 0).
+        """
+        from bson import ObjectId
+        rayban_doc = next(
+            p for p in fake_collection.docs
+            if p.get("name") == "Ray-Ban Matte Black Polarized"
+        )
+        result = product_service._product_to_dict(rayban_doc)
+        assert isinstance(result["rating"], (int, float))
 
-    def test_price_and_rating_are_numeric(self, fake_collection):
-        df = product_service.get_products_dataframe()
-        assert pd.api.types.is_numeric_dtype(df["price"])
-        assert pd.api.types.is_numeric_dtype(df["rating"])
+    def test_product_price_is_numeric(self, fake_collection):
+        """
+        Test that _product_to_dict returns price as numeric (defaults to 0).
+        """
+        from bson import ObjectId
+        rayban_doc = next(
+            p for p in fake_collection.docs
+            if p.get("name") == "Ray-Ban Matte Black Polarized"
+        )
+        result = product_service._product_to_dict(rayban_doc)
+        assert isinstance(result["price"], (int, float))
 
-    def test_missing_discount_price_does_not_crash(self, fake_collection):
-        # Casio doc has discountPrice=None
-        df = product_service.get_products_dataframe()
-        assert df is not None
+    def test_empty_collection_with_get_all_products_returns_empty_list(self, monkeypatch):
+        """
+        Test that get_all_products with an empty collection returns an empty list.
+        """
+        monkeypatch.setattr(product_service, "products_collection",
+                          product_service.FakeProductsCollection([]))
+        result = product_service.get_all_products()
+        assert result == []
 
-    def test_empty_collection_returns_empty_dataframe(self, monkeypatch):
-        monkeypatch.setattr(product_service, "products_collection", FakeProductsCollection([]))
-        df = product_service.get_products_dataframe()
-        assert df.empty
+    def test_get_all_reviews_empty_collection(self, monkeypatch):
+        """
+        Test that get_all_reviews with an empty collection returns an empty list.
+        """
+        monkeypatch.setattr(product_service, "products_collection",
+                          product_service.FakeProductsCollection([]))
+        result = product_service.get_all_reviews()
+        assert result == []
 
 
 # ============================================================

@@ -1,10 +1,20 @@
+import asyncio
+
 from fastapi import APIRouter, HTTPException, Query
 
 from assistant.engine import assistant
 from assistant.response import format_help
 from schemas.assistant import AssistantProduct, AssistantRequest, AssistantResponse
+from shared.llm import llm_request, token_tracker
+from shared.prompts import build_system_prompt, build_user_prompt, sanitize_query
 
 assistant_router = APIRouter(prefix="/assistant", tags=["assistant"])
+
+
+@llm_request(service="assistant_chat", timeout_seconds=30.0, retry_attempts=2)
+async def chat_with_assistant_protected(prompt: str, **kwargs) -> dict:
+    """Protected assistant chat call with circuit-breaker, timeout, and retry."""
+    return assistant.chat(prompt)
 
 
 def _to_assistant_product(p: dict) -> AssistantProduct:
@@ -72,8 +82,18 @@ def chat_post(request: AssistantRequest) -> AssistantResponse:
             detail="Prompt text ('query' or 'message') cannot be empty.",
         )
 
+    # Input validation: max length check (enforced by Pydantic schema)
+    if len(prompt) > 2000:
+        raise HTTPException(
+            status_code=422,
+            detail="Prompt exceeds maximum length of 2000 characters.",
+        )
+
+    # Sanitize prompt before construction
+    sanitized_prompt = sanitize_query(prompt)
+
     try:
-        result = assistant.chat(prompt)
+        result = asyncio.run(chat_with_assistant_protected(sanitized_prompt))
         text_response = result.get("message") or result.get("response") or ""
         products = [_to_assistant_product(p) for p in result.get("products", [])]
         recommended_products = [
@@ -91,10 +111,17 @@ def chat_post(request: AssistantRequest) -> AssistantResponse:
             constraints=constraints,
             review_analysis=review_analysis,
         )
+    except HTTPException:
+        raise
     except Exception as exc:
+        # Never echo the raw exception to the client (info disclosure).
+        # Full detail is logged server-side for debugging.
+        import logging
+
+        logging.exception("Assistant chat processing failed")
         raise HTTPException(
             status_code=500,
-            detail=f"Assistant chat processing failed: {exc}",
+            detail="Internal server error. Please try again later.",
         ) from exc
 
 

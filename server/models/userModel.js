@@ -1,7 +1,6 @@
 import mongoose from "mongoose";
 import validator from "validator";
 import bcryptjs from "bcryptjs";
-import jwt from "jsonwebtoken";
 import crypto from "crypto";
 
 //Address schema
@@ -229,19 +228,6 @@ userSchema.pre("save", async function (next) {
 
   next();
 });
-
-// JWT
-userSchema.methods.getJWTToken = function () {
-  return jwt.sign(
-    {
-      id: this._id,
-    },
-    process.env.JWT_SECRET_KEY,
-    {
-      expiresIn: process.env.JWT_EXPIRE || "7d",
-    }
-  );
-};
 
 // PASSWORD VERIFICATION
 userSchema.methods.verifyPassword = async function (enteredPassword) {

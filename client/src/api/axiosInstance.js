@@ -12,23 +12,31 @@
  *    signed out and redirected to /login.
  *  - Concurrent requests that all 401 at the same time queue behind a
  *    single refresh call — they don't each fire their own refresh.
+ *
+ * Configuration is centralized in client/src/lib/apiConfig.js.
  */
 
 import axios from "axios";
-import { getCsrfToken } from "../utils/csrfToken.js";
-
-const BASE_URL =
-  import.meta.env.VITE_API_URL || "http://localhost:5000/api/v1";
+import { api, BASE_URL, getAxiosCsrfToken } from "../lib/apiConfig.js";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // INSTANCE
 // ─────────────────────────────────────────────────────────────────────────────
-const api = axios.create({
-  baseURL:         BASE_URL,
-  withCredentials: true,          // send httpOnly cookies on every request
+const apiInstance = axios.create({
+  baseURL: BASE_URL,
+  withCredentials: true,
   headers: {
     "Content-Type": "application/json",
   },
+});
+
+// Sync csrf token on every request
+apiInstance.interceptors.request.use((config) => {
+  const csrfToken = getAxiosCsrfToken();
+  if (csrfToken) {
+    config.headers["X-CSRF-Token"] = csrfToken;
+  }
+  return config;
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -42,7 +50,7 @@ let tokenEpoch = 0;
 
 api.interceptors.request.use((config) => {
   config._tokenEpoch = tokenEpoch;
-  const csrfToken = getCsrfToken();
+  const csrfToken = getAxiosCsrfToken();
   if (csrfToken) {
     if (typeof config.headers?.set === "function") {
       config.headers.set("X-CSRF-Token", csrfToken);
@@ -156,4 +164,4 @@ function _handleSessionExpired() {
   }
 }
 
-export default api;
+export default apiInstance;

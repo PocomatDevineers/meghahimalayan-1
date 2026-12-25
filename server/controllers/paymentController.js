@@ -63,7 +63,7 @@ function awardPointsSafely(orderId) {
 // POST /api/v1/payment/esewa/initiate   body: { orderId }
 export const initiateEsewa = handleAsyncError(async (req, res, next) => {
   const { orderId } = req.body;
-  const order = await Order.findById(orderId);
+  const order = await Order.findById(orderId).where({ user: req.user._id });
   if (!order) return next(new HandleError("Order not found", 404));
 
   const transactionUuid = `${orderId}-${Date.now()}`;
@@ -158,7 +158,7 @@ export const verifyEsewa = handleAsyncError(async (req, res, next) => {
 // POST /api/v1/payment/khalti/initiate   body: { orderId }
 export const initiateKhalti = handleAsyncError(async (req, res, next) => {
   const { orderId } = req.body;
-  const order = await Order.findById(orderId);
+  const order = await Order.findById(orderId).where({ user: req.user._id });
   if (!order) return next(new HandleError("Order not found", 404));
 
   const amountInPaisa = Math.round(order.totalPrice * 100); // Khalti expects paisa, not rupees
@@ -248,7 +248,7 @@ export const getBankDetails = handleAsyncError(async (req, res) => {
 // have config/cloudinary.js — then send the resulting URL here)
 export const submitBankTransfer = handleAsyncError(async (req, res, next) => {
   const { orderId, referenceNumber, screenshotUrl } = req.body;
-  const order = await Order.findById(orderId);
+  const order = await Order.findById(orderId).where({ user: req.user._id });
   if (!order) return next(new HandleError("Order not found", 404));
 
   const transfer = await BankTransfer.create({

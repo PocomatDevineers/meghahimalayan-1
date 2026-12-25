@@ -527,7 +527,7 @@ function Navbar() {
             <button
               type="button"
               onClick={() => setMobileSearchOpen(true)}
-              className="lg:hidden flex items-center justify-center w-7 h-7"
+              className="lg:hidden flex items-center justify-center w-11 h-11"
               aria-label="Search"
               style={{
                 background: "none",
@@ -555,7 +555,7 @@ function Navbar() {
             {/* Wishlist */}
             <Link
               to="/wishlist"
-              className="flex items-center justify-center w-7 h-7 lg:w-8 lg:h-8"
+              className="flex items-center justify-center w-11 h-11 lg:w-13 lg:h-13"
               style={{
                 position: "relative",
                 color: scrolled ? "#0d1a2a" : "#ffffff",
@@ -617,7 +617,7 @@ function Navbar() {
                 }}
               >
                 <div
-                  className="w-7 h-7 lg:w-8 lg:h-8"
+                  className="w-11 h-11 lg:w-13 lg:h-13"
                   style={{
                     borderRadius: "50%",
                     backgroundColor: "#ffffff",
@@ -674,7 +674,7 @@ function Navbar() {
             {/* Cart */}
             <Link
               to="/cart"
-              className={`flex items-center justify-center relative w-7 h-7 lg:w-8 lg:h-8 ${
+              className={`flex items-center justify-center relative w-11 h-11 lg:w-13 lg:h-13 ${
                 isHome ? "ml-1.5" : ""
               } sm:ml-0`}
               style={{

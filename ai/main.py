@@ -52,7 +52,7 @@ def root():
             "/recommendation/similar",
             "/recommendation/for-user",
             "/search",
-            "/search/autocomplete"
+            "/search/autocomplete",
             "/sentiment/analyze",
             "/sentiment/analyze-batch",
             "/assistant/chat",

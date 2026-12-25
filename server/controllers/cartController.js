@@ -1,15 +1,10 @@
-import mongoose from "mongoose";
 import Cart from "../models/cartModel.js";
 import Product from "../models/productModel.js";
 import Coupon from "../models/couponModel.js";
 import HandleError from "../utils/handleError.js";
 import handleAsyncError from "../middleware/handleAsyncError.js";
 import { resolvePrice } from "../shared/pricing.js";
-
-// HELPERS
-//check valid MongoDB ObjectID
-const isValidObjectId = (id) =>
-  mongoose.Types.ObjectId.isValid(id);
+import { isValidObjectId } from "../utils/objectId.js";
 
 // Determine product's actual selling price
 // Variant is optional — when supplied, its price REPLACES the product price

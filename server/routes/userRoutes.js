@@ -20,19 +20,19 @@ import {
   deleteUser,
   unsubscribeUser,
 } from "../controllers/userController.js";
-import { verifyUserAuth, roleBasedAccess } from "../middleware/userAuth.js";
+import { verifyUserAuth, roleBasedAccess, perIdentifierAuthLimiter } from "../middleware/userAuth.js";
 
 const router = express.Router();
 
 // ── Public ────────────────────────────────────────────────────────────────────
 router.post("/register", registerUser);
-router.post("/login",    loginUser);
+router.post("/login",    perIdentifierAuthLimiter, loginUser);
 router.post("/logout",   logout);
 
 // Public unsubscribe link used in marketing emails (no auth required)
 router.get("/unsubscribe/:email", unsubscribeUser);
 
-router.post("/password/forgot",          forgotPassword);
+router.post("/password/forgot", perIdentifierAuthLimiter, forgotPassword);
 router.put("/password/reset/:token",     resetPassword);
 
 // Authenticated 

@@ -3,12 +3,14 @@ Test suite for all FastAPI route endpoints in ai/routes/.
 """
 
 from unittest.mock import MagicMock, patch
-import pandas as pd
 import pytest
 
-# Mock mongo/db calls before initializing RecommendationEngine / main
-with patch("shared.product_service.get_products_dataframe", return_value=pd.DataFrame()), \
-     patch("shared.product_service.get_all_reviews", return_value=[]):
+# Mock mongo/db calls before initializing RecommendationEngine / main.
+# NOTE: pandas is not imported here -- commit 869779e ("ai size is reduced")
+# replaced the pandas/sklearn dataframe in the live recommendation engine
+# with a numpy-based one and dropped get_products_dataframe from
+# shared.product_service, so patching it would raise AttributeError.
+with patch("shared.product_service.get_all_reviews", return_value=[]):
     from fastapi.testclient import TestClient
     from main import app
 

@@ -6,6 +6,69 @@ import User from "../models/userModel.js";
 import RefreshSession from "../models/refreshSessionModel.js";
 
 // ─────────────────────────────────────────────────────────────────────────────
+// PER-IDENTIFIER AUTH ATTEMPT TRACKER (email/phone) with exponential backoff
+//
+// IP-only rate limiting (authLimiter in server/index.js) can be bypassed by
+// rotating IPs. This in-process tracker keys on the login/forgot identifier
+// (email or phone) and locks out after N failures with escalating backoff, so
+// an attacker cannot distinguish valid accounts by timing/lockout either — a
+// failed attempt is recorded even when the account does not exist.
+//
+// NOTE: in-memory only; resets on process restart. For multi-node deployments
+// back this with Redis keyed on the same identifier.
+// ─────────────────────────────────────────────────────────────────────────────
+
+const AUTH_MAX_ATTEMPTS = 5;
+const AUTH_LOCKOUT_BASE_MS = 15 * 60 * 1000; // 15 min
+const AUTH_LOCKOUT_CAP_MS = 24 * 60 * 60 * 1000; // 24 h max
+
+const authAttempts = new Map(); // identifier => { count, lockoutUntil }
+
+export function recordAuthFailure(identifier) {
+  const now = Date.now();
+  let entry = authAttempts.get(identifier);
+  if (!entry || now > entry.lockoutUntil) {
+    entry = { count: 0, lockoutUntil: 0 };
+  }
+  entry.count += 1;
+  if (entry.count >= AUTH_MAX_ATTEMPTS) {
+    const backoff = Math.pow(2, entry.count - AUTH_MAX_ATTEMPTS) * AUTH_LOCKOUT_BASE_MS;
+    entry.lockoutUntil = now + Math.min(backoff, AUTH_LOCKOUT_CAP_MS);
+  }
+  authAttempts.set(identifier, entry);
+  return entry;
+}
+
+export function clearAuthAttempts(identifier) {
+  authAttempts.delete(identifier);
+}
+
+export function getAuthLockout(identifier) {
+  const entry = authAttempts.get(identifier);
+  if (!entry || Date.now() > entry.lockoutUntil) return { locked: false, retryAfter: 0 };
+  return { locked: true, retryAfter: Math.ceil((entry.lockoutUntil - Date.now()) / 1000) };
+}
+
+// Middleware: reject state-changing auth attempts when the identifier is locked out.
+export const perIdentifierAuthLimiter = (req, res, next) => {
+  const identifier = String(req.body?.email || req.body?.phone || "")
+    .trim()
+    .toLowerCase();
+  if (!identifier) return next();
+
+  const { locked, retryAfter } = getAuthLockout(identifier);
+  if (locked) {
+    return next(
+      new HandleError(
+        `Too many attempts. Please try again in ${retryAfter} seconds.`,
+        429
+      )
+    );
+  }
+  next();
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
 // VERIFY USER AUTHENTICATION
 //
 // Reads the ACCESS TOKEN from the httpOnly "accessToken" cookie.
@@ -118,7 +181,7 @@ export const roleBasedAccess = (...roles) => {
     if (!roles.includes(req.user.role)) {
       return next(
         new HandleError(
-          `Role '${req.user.role}' is not permitted to access this resource.`,
+          "Access denied.",
           403
         )
       );

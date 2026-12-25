@@ -30,15 +30,16 @@ import Privacy from './pages/Privacy'
 import Terms from './pages/Terms'
 import OrderFailed from './pages/OrderFailed'
 import HowToChooseEyewear from './pages/HowToChooseEyewear'
-import NotFound from "./pages/NotFound";
+import NotFound from './pages/NotFound'
 
 // Error handling and loading components
 import ErrorBoundary from './components/ErrorBoundary'
 import { AdminLoadingFallback, PageLoadingFallback } from './components/LoadingFallback'
 
 
-// Lazy load admin components to reduce main bundle size
+// Lazy load app components to reduce main bundle size
 const Dashboard = lazy(() => import('./pages/admin/Dashboard'))
+const FloatingAssistant = lazy(() => import('./components/AIAssistant/FloatingAssistant'))
 const Analytics = lazy(() => import('./pages/admin/Analytics'))
 const AdminOrders = lazy(() => import('./pages/admin/AdminOrders'))
 const AdminOrderDetail = lazy(() => import('./pages/admin/AdminOrderDetail'))
@@ -84,10 +85,10 @@ function AdminPageLoader() {
 
 function App() {
   return (
-    <ErrorBoundary 
+    <ErrorBoundary
       message="The application encountered an unexpected error. Please try refreshing the page."
       fallback={(error, retry) => (
-        <PageLoadingFallback 
+        <PageLoadingFallback
           message={`Application Error: ${error?.message || 'Something went wrong'}`}
           showSpinner={false}
         />
@@ -95,211 +96,216 @@ function App() {
     >
       <div style={{ overflowX: 'clip', width: '100%' }}>
         <ScrollToTop />
-        
+
         <ErrorBoundary message="Navigation failed to load properly.">
           <Navbar />
         </ErrorBoundary>
-        
+
         <ErrorBoundary message="Page content failed to load.">
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/shop" element={<Shop />} />
             <Route path="/product/:id" element={<ProductDetails />} />
-            <Route path="/cart"  element={<Cart />} />
+            <Route path="/cart" element={<Cart />} />
             <Route path="/checkout" element={<Checkout />} />
-             <Route path="/order-confirmation" element={<OrderConfirmation />} />
-             <Route path="/login" element={<LoginPage />} />
-             <Route path="/signup" element={<SignupPage />} />
+            <Route path="/order-confirmation" element={<OrderConfirmation />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/signup" element={<SignupPage />} />
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
             <Route path="/password/reset/:token" element={<ResetPasswordPage />} />
             <Route path="/admin/login" element={<AdminLoginPage />} />
-            <Route path='/account' element={<AccountPage />} />
-            <Route path="/rewards" element={<RewardsPage></RewardsPage>} />
+            <Route path="/account" element={<AccountPage />} />
+            <Route path="/rewards" element={<RewardsPage />} />
             <Route path="/search" element={<SearchResults />} />
             <Route path="/orders" element={<Orders />} />
             <Route path="/wishlist" element={<Wishlist />} />
-          
-<Route path="/admin/dashboard" element={
-  <AdminRoute>
-    <AdminLayout>
-      <ErrorBoundary message="Dashboard failed to load.">
-        <Suspense fallback={<AdminPageLoader />}>
-          <Dashboard />
-        </Suspense>
-      </ErrorBoundary>
-    </AdminLayout>
-  </AdminRoute>
-} />
-<Route path="/admin/analytics" element={
-  <AdminRoute>
-    <AdminLayout>
-      <ErrorBoundary message="Analytics page failed to load.">
-        <Suspense fallback={<AdminPageLoader />}>
-          <Analytics />
-        </Suspense>
-      </ErrorBoundary>
-    </AdminLayout>
-  </AdminRoute>
-} />
-<Route path="/admin/orders" element={
-  <AdminRoute>
-    <AdminLayout>
-      <ErrorBoundary message="Orders page failed to load.">
-        <Suspense fallback={<AdminPageLoader />}>
-          <AdminOrders />
-        </Suspense>
-      </ErrorBoundary>
-    </AdminLayout>
-  </AdminRoute>
-} />
-<Route path="/admin/orders/:id" element={
-  <AdminRoute>
-    <AdminLayout>
-      <ErrorBoundary message="Order details failed to load.">
-        <Suspense fallback={<AdminPageLoader />}>
-          <AdminOrderDetail />
-        </Suspense>
-      </ErrorBoundary>
-    </AdminLayout>
-  </AdminRoute>
-} />
-<Route path="/admin/products" element={
-  <AdminRoute roles={['admin', 'intern']}>
-    <AdminLayout>
-      <ErrorBoundary message="Products page failed to load.">
-        <Suspense fallback={<AdminPageLoader />}>
-          <AdminProducts />
-        </Suspense>
-      </ErrorBoundary>
-    </AdminLayout>
-  </AdminRoute>
-} />
-<Route path="/admin/products/new" element={
-  <AdminRoute roles={['admin', 'intern']}>
-    <AdminLayout>
-      <ErrorBoundary message="Product form failed to load.">
-        <Suspense fallback={<AdminPageLoader />}>
-          <AdminProductForm />
-        </Suspense>
-      </ErrorBoundary>
-    </AdminLayout>
-  </AdminRoute>
-} />
-<Route path="/admin/products/:id/edit" element={
-  <AdminRoute roles={['admin', 'intern']}>
-    <AdminLayout>
-      <ErrorBoundary message="Product edit form failed to load.">
-        <Suspense fallback={<AdminPageLoader />}>
-          <AdminProductForm />
-        </Suspense>
-      </ErrorBoundary>
-    </AdminLayout>
-  </AdminRoute>
-} />
-<Route path="/admin/users" element={
-  <AdminRoute>
-    <AdminLayout>
-      <ErrorBoundary message="Users page failed to load.">
-        <Suspense fallback={<AdminPageLoader />}>
-          <AdminUsers />
-        </Suspense>
-      </ErrorBoundary>
-    </AdminLayout>
-  </AdminRoute>
-} />
-<Route path="/admin/media" element={
-  <AdminRoute roles={['admin', 'intern']}>
-    <AdminLayout>
-      <ErrorBoundary message="Media Library failed to load.">
-        <Suspense fallback={<AdminPageLoader />}>
-          <AdminMediaLibrary />
-        </Suspense>
-      </ErrorBoundary>
-    </AdminLayout>
-  </AdminRoute>
-} />
-<Route path="/admin/users/:id" element={
-  <AdminRoute>
-    <AdminLayout>
-      <ErrorBoundary message="User details failed to load.">
-        <Suspense fallback={<AdminPageLoader />}>
-          <AdminUserDetail />
-        </Suspense>
-      </ErrorBoundary>
-    </AdminLayout>
-  </AdminRoute>
-} />
-<Route path="/admin/coupons" element={
-  <AdminRoute>
-    <AdminLayout>
-      <ErrorBoundary message="Coupons page failed to load.">
-        <Suspense fallback={<AdminPageLoader />}>
-          <AdminCoupons />
-        </Suspense>
-      </ErrorBoundary>
-    </AdminLayout>
-  </AdminRoute>
-} />
-<Route path="/admin/messages" element={
-  <AdminRoute>
-    <AdminLayout>
-      <ErrorBoundary message="Messages page failed to load.">
-        <Suspense fallback={<AdminPageLoader />}>
-          <AdminMessages />
-        </Suspense>
-      </ErrorBoundary>
-    </AdminLayout>
-  </AdminRoute>
-} />
-<Route path="/admin/returns" element={
-  <AdminRoute>
-    <AdminLayout>
-      <ErrorBoundary message="Returns page failed to load.">
-        <Suspense fallback={<AdminPageLoader />}>
-          <AdminReturns />
-        </Suspense>
-      </ErrorBoundary>
-    </AdminLayout>
-  </AdminRoute>
-} />
-<Route path="/admin/returns/:id" element={
-  <AdminRoute>
-    <AdminLayout>
-      <ErrorBoundary message="Return details failed to load.">
-        <Suspense fallback={<AdminPageLoader />}>
-          <AdminReturnDetail />
-        </Suspense>
-      </ErrorBoundary>
-    </AdminLayout>
-  </AdminRoute>
-} />
-<Route path="/admin/notifications" element={
-  <AdminRoute>
-    <AdminLayout>
-      <ErrorBoundary message="Notifications page failed to load.">
-        <Suspense fallback={<AdminPageLoader />}>
-          <AdminNotifications />
-        </Suspense>
-      </ErrorBoundary>
-    </AdminLayout>
-  </AdminRoute>
-} />
 
-<Route path='/shipping' element={<Shipping/>} />
-<Route path='/returns' element={<Returns/>} />
-<Route path='/order/:id/return' element={<ReturnRequest />} />
-<Route path='/my-returns' element={<MyReturns />} />
-<Route path='/faq' element={<FAQ/>} />
-<Route path='/contact' element={<Contact/>} />
-< Route path='/privacy' element={<Privacy/>} /> 
-<Route path='/terms' element={<Terms />} />
-<Route path ='/order-failed' element={<OrderFailed />} />  
-<Route path='/how-to-choose-eyewear' element={<HowToChooseEyewear />} />
-<Route path="*" element={<NotFound />} />
+            <Route path="/admin/dashboard" element={
+              <AdminRoute>
+                <AdminLayout>
+                  <ErrorBoundary message="Dashboard failed to load.">
+                    <Suspense fallback={<AdminPageLoader />}>
+                      <Dashboard />
+                    </Suspense>
+                  </ErrorBoundary>
+                </AdminLayout>
+              </AdminRoute>
+            } />
+            <Route path="/admin/analytics" element={
+              <AdminRoute>
+                <AdminLayout>
+                  <ErrorBoundary message="Analytics page failed to load.">
+                    <Suspense fallback={<AdminPageLoader />}>
+                      <Analytics />
+                    </Suspense>
+                  </ErrorBoundary>
+                </AdminLayout>
+              </AdminRoute>
+            } />
+            <Route path="/admin/orders" element={
+              <AdminRoute>
+                <AdminLayout>
+                  <ErrorBoundary message="Orders page failed to load.">
+                    <Suspense fallback={<AdminPageLoader />}>
+                      <AdminOrders />
+                    </Suspense>
+                  </ErrorBoundary>
+                </AdminLayout>
+              </AdminRoute>
+            } />
+            <Route path="/admin/orders/:id" element={
+              <AdminRoute>
+                <AdminLayout>
+                  <ErrorBoundary message="Order details failed to load.">
+                    <Suspense fallback={<AdminPageLoader />}>
+                      <AdminOrderDetail />
+                    </Suspense>
+                  </ErrorBoundary>
+                </AdminLayout>
+              </AdminRoute>
+            } />
+            <Route path="/admin/products" element={
+              <AdminRoute roles={['admin', 'intern']}>
+                <AdminLayout>
+                  <ErrorBoundary message="Products page failed to load.">
+                    <Suspense fallback={<AdminPageLoader />}>
+                      <AdminProducts />
+                    </Suspense>
+                  </ErrorBoundary>
+                </AdminLayout>
+              </AdminRoute>
+            } />
+            <Route path="/admin/products/new" element={
+              <AdminRoute roles={['admin', 'intern']}>
+                <AdminLayout>
+                  <ErrorBoundary message="Product form failed to load.">
+                    <Suspense fallback={<AdminPageLoader />}>
+                      <AdminProductForm />
+                    </Suspense>
+                  </ErrorBoundary>
+                </AdminLayout>
+              </AdminRoute>
+            } />
+            <Route path="/admin/products/:id/edit" element={
+              <AdminRoute roles={['admin', 'intern']}>
+                <AdminLayout>
+                  <ErrorBoundary message="Product edit form failed to load.">
+                    <Suspense fallback={<AdminPageLoader />}>
+                      <AdminProductForm />
+                    </Suspense>
+                  </ErrorBoundary>
+                </AdminLayout>
+              </AdminRoute>
+            } />
+            <Route path="/admin/users" element={
+              <AdminRoute>
+                <AdminLayout>
+                  <ErrorBoundary message="Users page failed to load.">
+                    <Suspense fallback={<AdminPageLoader />}>
+                      <AdminUsers />
+                    </Suspense>
+                  </ErrorBoundary>
+                </AdminLayout>
+              </AdminRoute>
+            } />
+            <Route path="/admin/users/:id" element={
+              <AdminRoute>
+                <AdminLayout>
+                  <ErrorBoundary message="User details failed to load.">
+                    <Suspense fallback={<AdminPageLoader />}>
+                      <AdminUserDetail />
+                    </Suspense>
+                  </ErrorBoundary>
+                </AdminLayout>
+              </AdminRoute>
+            } />
+            <Route path="/admin/coupons" element={
+              <AdminRoute>
+                <AdminLayout>
+                  <ErrorBoundary message="Coupons page failed to load.">
+                    <Suspense fallback={<AdminPageLoader />}>
+                      <AdminCoupons />
+                    </Suspense>
+                  </ErrorBoundary>
+                </AdminLayout>
+              </AdminRoute>
+            } />
+            <Route path="/admin/messages" element={
+              <AdminRoute>
+                <AdminLayout>
+                  <ErrorBoundary message="Messages page failed to load.">
+                    <Suspense fallback={<AdminPageLoader />}>
+                      <AdminMessages />
+                    </Suspense>
+                  </ErrorBoundary>
+                </AdminLayout>
+              </AdminRoute>
+            } />
+            <Route path="/admin/returns" element={
+              <AdminRoute>
+                <AdminLayout>
+                  <ErrorBoundary message="Returns page failed to load.">
+                    <Suspense fallback={<AdminPageLoader />}>
+                      <AdminReturns />
+                    </Suspense>
+                  </ErrorBoundary>
+                </AdminLayout>
+              </AdminRoute>
+            } />
+            <Route path="/admin/returns/:id" element={
+              <AdminRoute>
+                <AdminLayout>
+                  <ErrorBoundary message="Return details failed to load.">
+                    <Suspense fallback={<AdminPageLoader />}>
+                      <AdminReturnDetail />
+                    </Suspense>
+                  </ErrorBoundary>
+                </AdminLayout>
+              </AdminRoute>
+            } />
+            <Route path="/admin/notifications" element={
+              <AdminRoute>
+                <AdminLayout>
+                  <ErrorBoundary message="Notifications page failed to load.">
+                    <Suspense fallback={<AdminPageLoader />}>
+                      <AdminNotifications />
+                    </Suspense>
+                  </ErrorBoundary>
+                </AdminLayout>
+              </AdminRoute>
+            } />
+            <Route path="/admin/media" element={
+              <AdminRoute roles={['admin', 'intern']}>
+                <AdminLayout>
+                  <ErrorBoundary message="Media Library failed to load.">
+                    <Suspense fallback={<AdminPageLoader />}>
+                      <AdminMediaLibrary />
+                    </Suspense>
+                  </ErrorBoundary>
+                </AdminLayout>
+              </AdminRoute>
+            } />
 
+            <Route path="/shipping" element={<Shipping />} />
+            <Route path="/returns" element={<Returns />} />
+            <Route path="/order/:id/return" element={<ReturnRequest />} />
+            <Route path="/my-returns" element={<MyReturns />} />
+            <Route path="/faq" element={<FAQ />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route path="/privacy" element={<Privacy />} />
+            <Route path="/terms" element={<Terms />} />
+            <Route path="/order-failed" element={<OrderFailed />} />
+            <Route path="/how-to-choose-eyewear" element={<HowToChooseEyewear />} />
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </ErrorBoundary>
-        
+
+        <ErrorBoundary message="Failed to load floating assistant.">
+          <Suspense fallback={<div style={{ padding: '20px' }}>Loading assistant…</div>}>
+            <FloatingAssistant />
+          </Suspense>
+        </ErrorBoundary>
+
         <ErrorBoundary message="Footer failed to load properly.">
           <Footer />
         </ErrorBoundary>
@@ -309,4 +315,3 @@ function App() {
 }
 
 export default App
-

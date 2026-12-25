@@ -32,7 +32,7 @@ function CoinBadge({ scrolled }) {
         to="/rewards"
         onClick={() => setOpen((v) => !v)}
         onMouseEnter={() => setOpen(true)}
-        className="flex items-center justify-center rounded-full transition-all duration-300 h-7 px-2 gap-1 lg:h-8 lg:gap-1.5 lg:px-3"
+        className="flex items-center justify-center rounded-full transition-all duration-300 h-11 px-2 gap-1 lg:h-13 lg:gap-1.5 lg:px-3"
         style={{
           fontSize: "0.8rem",
           fontWeight: 700,

@@ -74,17 +74,35 @@ def build_index(products: Optional[list[dict]] = None) -> ProductVectorIndex:
     global _index
 
     all_products = products if products is not None else product_service.get_all_products()
-    
-    # Try precomputed embeddings first
+    current_ids = {p["id"] for p in all_products}
+
+    # Try precomputed embeddings first, but only if their IDs match the
+    # current product collection. Stale precomputed files (e.g. generated
+    # against a different database) would otherwise build an index whose
+    # IDs never resolve to real products, silently returning zero results.
     embeddings, precomputed_ids = load_precomputed_embeddings()
-    
-    if embeddings is not None and precomputed_ids is not None:
+
+    use_precomputed = (
+        embeddings is not None
+        and precomputed_ids is not None
+        and len(precomputed_ids) > 0
+        and set(precomputed_ids).issubset(current_ids)
+        and len(precomputed_ids) == len(current_ids)
+    )
+
+    if use_precomputed:
         # Use precomputed embeddings
         _index = ProductVectorIndex(dimension=EMBEDDING_DIMENSION)
         _index.build(embeddings, precomputed_ids)
         logger.info(f"Semantic search index built from precomputed embeddings")
         return _index
-    
+
+    if embeddings is not None and precomputed_ids is not None:
+        logger.warning(
+            "Precomputed embeddings are stale (IDs do not match current products); "
+            "rebuilding index with fastembed"
+        )
+
     # Fallback: generate embeddings with fastembed
     logger.info("Generating embeddings with fastembed (first-time setup)...")
     
