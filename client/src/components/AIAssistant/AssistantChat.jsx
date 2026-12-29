@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import ChatMessage from './ChatMessage'
 import ProductResultCard from './ProductResultCard'
-import { chatWithAssistant, AiApiError } from '../../api/aiClient'
+import { chatWithAssistant, AiApiError } from '../../api/Aiclient'
 import avatarMark from '../../assets/avatar-mark.png'
 import { useStoreLocator } from '../../hooks/useStoreLocator'
 
